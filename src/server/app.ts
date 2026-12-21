@@ -1,7 +1,7 @@
 import express from "express";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { addDog, deleteDog, listDogs } from "./db";
+import { addDog, deleteDog, getDog, listDogs } from "./db";
 
 const webDir = path.join(import.meta.dirname, "..", "web");
 
@@ -11,6 +11,28 @@ export function createApp(db: DatabaseSync) {
 
   app.get("/api/dogs", (_req, res) => {
     res.json(listDogs(db));
+  });
+
+  // Reads an id from the address; NaN if it isn't a plain whole number.
+  const parseId = (text: string): number => {
+    const id = /^\d+$/.test(text) ? Number(text) : NaN;
+    return Number.isSafeInteger(id) ? id : NaN;
+  };
+
+  app.get("/api/dogs/:id", (req, res) => {
+    const dog = getDog(db, parseId(req.params.id));
+    if (!dog) {
+      res.status(404).json({ error: "Dog not found" });
+      return;
+    }
+    res.json(dog);
+  });
+
+  // The dog's own page. The same page is served for every id; it loads the dog
+  // from the API. Unknown ids get the page with a 404 status so it can say "Dog not found".
+  app.get("/dogs/:id", (req, res) => {
+    if (!getDog(db, parseId(req.params.id))) res.status(404);
+    res.sendFile(path.join(webDir, "dog.html"));
   });
 
   // Turns an optional text field from the form into trimmed text, or null if empty.
@@ -43,8 +65,7 @@ export function createApp(db: DatabaseSync) {
   });
 
   app.delete("/api/dogs/:id", (req, res) => {
-    const id = /^\d+$/.test(req.params.id) ? Number(req.params.id) : NaN;
-    if (!Number.isSafeInteger(id) || !deleteDog(db, id)) {
+    if (!deleteDog(db, parseId(req.params.id))) {
       res.status(404).json({ error: "Dog not found" });
       return;
     }

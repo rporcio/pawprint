@@ -85,3 +85,11 @@ export function deleteDog(db: DatabaseSync, id: number): boolean {
   const result = db.prepare("DELETE FROM dogs WHERE id = ?").run(id);
   return Number(result.changes) > 0;
 }
+
+// Looks up one dog. Returns undefined if no dog with that id exists.
+export function getDog(db: DatabaseSync, id: number): Dog | undefined {
+  const row = db
+    .prepare("SELECT id, name, breed, birth_date, description, photo_path FROM dogs WHERE id = ?")
+    .get(id);
+  return row as unknown as Dog | undefined;
+}
