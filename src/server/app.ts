@@ -1,7 +1,7 @@
 import express from "express";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { addDog, listDogs } from "./db";
+import { addDog, deleteDog, listDogs } from "./db";
 
 const webDir = path.join(import.meta.dirname, "..", "web");
 
@@ -40,6 +40,15 @@ export function createApp(db: DatabaseSync) {
     }
     const dog = addDog(db, { name, breed, birth_date: birthDate, description });
     res.status(201).json(dog);
+  });
+
+  app.delete("/api/dogs/:id", (req, res) => {
+    const id = /^\d+$/.test(req.params.id) ? Number(req.params.id) : NaN;
+    if (!Number.isSafeInteger(id) || !deleteDog(db, id)) {
+      res.status(404).json({ error: "Dog not found" });
+      return;
+    }
+    res.status(204).end();
   });
 
   // Serves the files in src/web/, so "/" returns src/web/index.html.

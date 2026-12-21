@@ -97,3 +97,39 @@ describe("POST /api/dogs", () => {
     expect(await list()).toEqual([expected]);
   });
 });
+
+describe("DELETE /api/dogs/:id", () => {
+  let server: Server;
+  let baseUrl: string;
+
+  beforeAll(() => {
+    const db = openDatabase(":memory:");
+    db.prepare("INSERT INTO dogs (name) VALUES (?)").run("Doomed");
+    db.prepare("INSERT INTO dogs (name) VALUES (?)").run("Keeper");
+    server = createApp(db).listen(0);
+    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+
+  afterAll(() => {
+    server.close();
+  });
+
+  it("deletes only the requested dog, then 404s on a repeat", async () => {
+    const first = await fetch(`${baseUrl}/api/dogs/1`, { method: "DELETE" });
+    expect(first.status).toBe(204);
+
+    const names = ((await (await fetch(`${baseUrl}/api/dogs`)).json()) as { name: string }[]).map(
+      (d) => d.name,
+    );
+    expect(names).toEqual(["Keeper"]);
+
+    const again = await fetch(`${baseUrl}/api/dogs/1`, { method: "DELETE" });
+    expect(again.status).toBe(404);
+    expect(await again.json()).toEqual({ error: "Dog not found" });
+  });
+
+  it("returns 404 for a non-numeric id", async () => {
+    const response = await fetch(`${baseUrl}/api/dogs/abc`, { method: "DELETE" });
+    expect(response.status).toBe(404);
+  });
+});

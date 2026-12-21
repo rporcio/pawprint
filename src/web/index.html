@@ -93,6 +93,27 @@
         }
       });
 
+      async function deleteDog(dog, item) {
+        if (!confirm("Delete " + dog.name + "?")) return;
+        const error = item.querySelector(".error");
+        error.textContent = "";
+        try {
+          const response = await fetch("/api/dogs/" + dog.id, { method: "DELETE" });
+          if (response.status === 404) {
+            error.textContent = "This dog no longer exists (maybe deleted in another tab).";
+            return;
+          }
+          if (!response.ok) {
+            error.textContent = "Could not delete the dog.";
+            return;
+          }
+          await showDogs();
+        } catch (err) {
+          error.textContent = "Could not delete the dog.";
+          console.error(err);
+        }
+      }
+
       // Ask the server for the dogs, then show one list item per dog.
       async function showDogs() {
         const list = document.getElementById("dogs");
@@ -125,7 +146,14 @@
               .join(" · ");
             const description = document.createElement("div");
             description.textContent = dog.description ?? "";
-            item.append(name, details, description);
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", () => deleteDog(dog, item));
+            const itemError = document.createElement("div");
+            itemError.className = "error";
+            itemError.setAttribute("role", "alert");
+            item.append(name, details, description, deleteButton, itemError);
             list.append(item);
           }
         } catch (error) {
