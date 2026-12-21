@@ -1,7 +1,9 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    // tests/e2e/ holds the browser (UI) tests; Playwright runs those, not Vitest.
+    exclude: [...configDefaults.exclude, "tests/e2e/**"],
     // Measure how much of the server code the tests run, on every `npm test`.
     // Unit and integration tests are counted together.
     coverage: {

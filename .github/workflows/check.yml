@@ -31,3 +31,38 @@ jobs:
 
       - name: Run checks
         run: npm run check
+
+  # The UI tests: start the app with a throwaway database and drive it in a
+  # real Chromium browser (`npm run test:e2e`).
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js (latest LTS)
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run UI tests
+        run: npm run test:e2e
+
+      # If a test fails, keep Playwright's report (with step-by-step traces)
+      # so it can be downloaded from the run's summary page.
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
