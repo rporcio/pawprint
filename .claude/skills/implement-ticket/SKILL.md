@@ -43,7 +43,10 @@ Explore the code you need to understand first, then present a plan:
 - What you'll build, in plain language
 - Files to add or change (src/server, src/web, migrations, tests)
 - Any database change, as a **new** migration file (never edit an applied one)
-- The tests you'll add, mapped to each acceptance criterion
+- The tests you'll add, mapped to each acceptance criterion, each marked as
+  a unit or an integration test (see step 5)
+- Any existing test you'll change, and why the ticket changes what it expects
+- Anything that can't be tested automatically, and how it will be checked
 - Anything you're unsure about, or a choice the user should make
 
 Then **stop and wait for the user's reply**. Do not write code yet.
@@ -55,6 +58,10 @@ Then **stop and wait for the user's reply**. Do not write code yet.
 
 ## 4. Implement
 
+- **On a `bug/` branch, write the failing test first.** Before changing any
+  code, add a test that reproduces the bug, run `npm test`, and confirm it
+  fails for the reason the ticket describes. Only then fix the bug and see
+  the test pass. This proves the test catches the bug and the fix works.
 - Do exactly what the approved plan says. If you find the plan needs to
   change in a meaningful way, stop and explain before going on.
 - Plain, readable TypeScript. Store birth dates, not ages. Fake data only.
@@ -64,6 +71,16 @@ Then **stop and wait for the user's reply**. Do not write code yet.
 - Add a test for every new endpoint and piece of logic, in `tests/`.
 - Every acceptance criterion should be covered by at least one test where
   it can be tested automatically.
+- Pick the right kind of test:
+  - **Unit tests** call one function directly. Use them for logic with many
+    cases (validation rules, date or weight calculations). Keep such logic
+    in its own small function so it can be tested this way.
+  - **Integration tests** send real HTTP requests to the app with an
+    in-memory database. Use them for endpoints: status codes, error
+    messages, and what gets saved.
+- **Never weaken an existing test to make it pass.** If one fails, fix the
+  code. Change a test only when the ticket really changes the expected
+  behaviour, as agreed in the plan, and say so in the PR.
 
 ## 6. Run the checks
 
@@ -82,7 +99,9 @@ Then **stop and wait for the user's reply**. Do not write code yet.
 - `gh pr create --base main` with:
   - Title: the ticket title
   - Body: a short summary, the acceptance criteria as a checklist, how it
-    was tested, and the line `Closes #$ARGUMENTS`
+    was tested, any existing tests changed and why, what was not tested
+    automatically (and how it was checked, or that it wasn't), and the line
+    `Closes #$ARGUMENTS`
 - Never merge the PR yourself.
 
 ## 8. Explain the changes
