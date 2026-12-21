@@ -1,0 +1,25 @@
+# The form GitHub shows when someone clicks "New issue" and picks "Ticket".
+# Coding agents read the issue title and body as their instructions, so
+# every ticket should have the same two sections.
+name: Ticket
+description: A small, well-defined piece of work for a person or a coding agent.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or wrong, from the point of view of someone using Pawprint.
+      placeholder: I can't record my dog's weight over time.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: How we'll know it's done. One checkable statement per line.
+      placeholder: |
+        - I can add a weight with a date for a dog
+        - The dog's page lists its weights, newest first
+        - Tests cover the new endpoint
+    validations:
+      required: true
