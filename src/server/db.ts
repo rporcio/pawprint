@@ -79,3 +79,9 @@ export function addDog(db: DatabaseSync, dog: NewDog): Dog {
     .get(Number(result.lastInsertRowid));
   return row as unknown as Dog;
 }
+
+// Removes a dog. Returns false if no dog with that id exists.
+export function deleteDog(db: DatabaseSync, id: number): boolean {
+  const result = db.prepare("DELETE FROM dogs WHERE id = ?").run(id);
+  return Number(result.changes) > 0;
+}
