@@ -1,18 +1,29 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pawprint</title>
     <style>
-      body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
-      li { margin-bottom: 1rem; }
-      .muted { color: #666; }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 40rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      li {
+        margin-bottom: 1rem;
+      }
+      .muted {
+        color: #666;
+      }
     </style>
   </head>
   <body>
     <h1>Pawprint</h1>
-    <ul id="dogs"><li class="muted">Loading…</li></ul>
+    <ul id="dogs">
+      <li class="muted">Loading…</li>
+    </ul>
 
     <script>
       // Ask the server for the dogs, then show one list item per dog.
