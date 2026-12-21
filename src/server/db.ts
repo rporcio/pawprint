@@ -1,0 +1,58 @@
+import { DatabaseSync } from "node:sqlite";
+import fs from "node:fs";
+import path from "node:path";
+
+export type Dog = {
+  id: number;
+  name: string;
+  breed: string | null;
+  birth_date: string | null;
+  description: string | null;
+  photo_path: string | null;
+};
+
+const migrationsDir = path.join(import.meta.dirname, "..", "..", "migrations");
+
+// Opens (or creates) the SQLite database and brings its schema up to date.
+// Pass ":memory:" for a throwaway database, which is what the tests use.
+export function openDatabase(filePath: string): DatabaseSync {
+  if (filePath !== ":memory:") {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  }
+  const db = new DatabaseSync(filePath);
+  runMigrations(db);
+  return db;
+}
+
+// Applies every .sql file in migrations/ that hasn't been applied yet,
+// in filename order, and records each one in the schema_migrations table.
+function runMigrations(db: DatabaseSync): void {
+  db.exec("CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY)");
+
+  const applied = new Set(
+    db.prepare("SELECT name FROM schema_migrations").all().map((row) => String(row.name)),
+  );
+  const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();
+
+  for (const file of files) {
+    if (applied.has(file)) continue;
+    const sql = fs.readFileSync(path.join(migrationsDir, file), "utf8");
+    db.exec("BEGIN");
+    try {
+      db.exec(sql);
+      db.prepare("INSERT INTO schema_migrations (name) VALUES (?)").run(file);
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+}
+
+export function listDogs(db: DatabaseSync): Dog[] {
+  const rows = db
+    .prepare("SELECT id, name, breed, birth_date, description, photo_path FROM dogs ORDER BY id")
+    .all();
+  // SQLite returns generic rows; we know their shape from the query above.
+  return rows as unknown as Dog[];
+}
