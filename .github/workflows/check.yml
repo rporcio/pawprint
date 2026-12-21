@@ -1,0 +1,33 @@
+# Runs the same checks as `npm run check` locally (type check, lint,
+# format check, tests) on every pull request and every push to main.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only: the workflow can read the code but can't change the repo.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js (latest LTS)
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run checks
+        run: npm run check
