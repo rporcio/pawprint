@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { parseId, validateNewDog } from "../../src/server/validation";
+
+describe("validateNewDog", () => {
+  const valid = { name: "Rex", breed: "Pug", birth_date: "2022-02-02" };
+
+  it("accepts a valid dog and cleans it up", () => {
+    expect(
+      validateNewDog({
+        name: " Rex ",
+        breed: " Pug ",
+        birth_date: " 2022-02-02 ",
+        description: "",
+      }),
+    ).toEqual({
+      dog: { name: "Rex", breed: "Pug", birth_date: "2022-02-02", description: null },
+    });
+  });
+
+  it("keeps a description, trimmed", () => {
+    expect(validateNewDog({ ...valid, description: "  Loves naps.  " })).toEqual({
+      dog: { ...valid, description: "Loves naps." },
+    });
+  });
+
+  it("treats a missing or null description as none", () => {
+    expect(validateNewDog(valid)).toEqual({ dog: { ...valid, description: null } });
+    expect(validateNewDog({ ...valid, description: null })).toEqual({
+      dog: { ...valid, description: null },
+    });
+  });
+
+  it("requires a name: missing, blank or not text", () => {
+    for (const name of [undefined, "", "   ", 42, null]) {
+      expect(validateNewDog({ ...valid, name })).toEqual({ error: "Name is required" });
+    }
+  });
+
+  it("requires a body at all", () => {
+    for (const body of [undefined, null, "Rex", 42]) {
+      expect(validateNewDog(body)).toEqual({ error: "Name is required" });
+    }
+  });
+
+  it("requires a breed: missing, null or blank", () => {
+    for (const breed of [undefined, null, "", "   "]) {
+      expect(validateNewDog({ ...valid, breed })).toEqual({ error: "Breed is required" });
+    }
+  });
+
+  it("requires a birth date: missing, null or blank", () => {
+    for (const birth_date of [undefined, null, "", "   "]) {
+      expect(validateNewDog({ ...valid, birth_date })).toEqual({
+        error: "Birth date is required",
+      });
+    }
+  });
+
+  it("rejects breed, birth date or description that isn't text", () => {
+    const error = { error: "Breed, birth date and description must be text" };
+    expect(validateNewDog({ ...valid, breed: 5 })).toEqual(error);
+    expect(validateNewDog({ ...valid, birth_date: 20220202 })).toEqual(error);
+    expect(validateNewDog({ ...valid, description: ["a"] })).toEqual(error);
+  });
+
+  it("rejects a malformed birth date", () => {
+    for (const birth_date of ["yesterday", "2022-2-2", "02-02-2022", "2022-02-02T00:00"]) {
+      expect(validateNewDog({ ...valid, birth_date })).toEqual({
+        error: "Birth date must look like 2020-05-17",
+      });
+    }
+  });
+});
+
+describe("parseId", () => {
+  it("reads plain whole numbers", () => {
+    expect(parseId("0")).toBe(0);
+    expect(parseId("7")).toBe(7);
+    expect(parseId("123")).toBe(123);
+  });
+
+  it("gives NaN for anything else", () => {
+    for (const text of ["abc", "1.5", "-1", "", " 1", "1e3"]) {
+      expect(parseId(text)).toBeNaN();
+    }
+  });
+
+  it("gives NaN for numbers too large to be exact", () => {
+    expect(parseId("9007199254740991")).toBe(9007199254740991); // the largest exact one
+    expect(parseId("9007199254740992")).toBeNaN();
+    expect(parseId("99999999999999999999")).toBeNaN();
+  });
+});

@@ -20,6 +20,8 @@ Public learning project, so never commit secrets or real personal data.
 ## Rules
 
 - Add a test for every new endpoint or piece of logic
+- Keep test coverage of `src/server/` at 95% or more (lines, statements,
+  functions and branches); `npm test` fails below that
 - Never edit a migration that has already been applied; add a new one
 - Store birth date, not age
 - Use fake seed data only
