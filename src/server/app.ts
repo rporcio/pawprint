@@ -56,7 +56,16 @@ export function createApp(db: DatabaseSync) {
       res.status(400).json({ error: "Breed, birth date and description must be text" });
       return;
     }
-    if (birthDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+    // Every dog needs a breed and a birth date (only the description is optional).
+    if (breed === null) {
+      res.status(400).json({ error: "Breed is required" });
+      return;
+    }
+    if (birthDate === null) {
+      res.status(400).json({ error: "Birth date is required" });
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
       res.status(400).json({ error: "Birth date must look like 2020-05-17" });
       return;
     }
