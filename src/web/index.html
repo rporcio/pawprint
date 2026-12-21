@@ -138,7 +138,10 @@
           for (const dog of dogs) {
             const item = document.createElement("li");
             const name = document.createElement("strong");
-            name.textContent = dog.name;
+            const nameLink = document.createElement("a");
+            nameLink.href = "/dogs/" + dog.id;
+            nameLink.textContent = dog.name;
+            name.append(nameLink);
             const details = document.createElement("div");
             details.className = "muted";
             details.textContent = [dog.breed, dog.birth_date && "born " + dog.birth_date]

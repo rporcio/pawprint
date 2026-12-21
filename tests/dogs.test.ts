@@ -133,3 +133,47 @@ describe("DELETE /api/dogs/:id", () => {
     expect(response.status).toBe(404);
   });
 });
+
+describe("dog page", () => {
+  let server: Server;
+  let baseUrl: string;
+
+  beforeAll(() => {
+    const db = openDatabase(":memory:");
+    db.prepare("INSERT INTO dogs (name, breed, birth_date, description) VALUES (?, ?, ?, ?)").run(
+      "Testy",
+      "Poodle",
+      "2020-01-01",
+      "A test dog.",
+    );
+    server = createApp(db).listen(0);
+    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+
+  afterAll(() => {
+    server.close();
+  });
+
+  it("GET /api/dogs/:id returns one dog", async () => {
+    const response = await fetch(`${baseUrl}/api/dogs/1`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ id: 1, name: "Testy", breed: "Poodle" });
+  });
+
+  it("GET /api/dogs/:id returns 404 for a missing or invalid id", async () => {
+    expect((await fetch(`${baseUrl}/api/dogs/99`)).status).toBe(404);
+    expect((await fetch(`${baseUrl}/api/dogs/abc`)).status).toBe(404);
+  });
+
+  it("serves the dog page at /dogs/:id", async () => {
+    const response = await fetch(`${baseUrl}/dogs/1`);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("Back to all dogs");
+  });
+
+  it("serves the page with a 404 status for a dog that doesn't exist", async () => {
+    const response = await fetch(`${baseUrl}/dogs/99`);
+    expect(response.status).toBe(404);
+    expect(await response.text()).toContain("Dog not found");
+  });
+});

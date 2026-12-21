@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pawprint</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 40rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      .muted {
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <p><a href="/">&larr; Back to all dogs</a></p>
+    <div id="dog"><p class="muted">Loading…</p></div>
+
+    <script>
+      async function showDog() {
+        const box = document.getElementById("dog");
+        const id = location.pathname.split("/").pop();
+        try {
+          const response = await fetch("/api/dogs/" + encodeURIComponent(id));
+          if (response.status === 404) {
+            box.textContent = "Dog not found";
+            document.title = "Dog not found – Pawprint";
+            return;
+          }
+          if (!response.ok) throw new Error("Server said " + response.status);
+          const dog = await response.json();
+          document.title = dog.name + " – Pawprint";
+
+          const heading = document.createElement("h1");
+          heading.textContent = dog.name;
+          const list = document.createElement("dl");
+          const fields = [
+            ["Breed", dog.breed],
+            ["Birth date", dog.birth_date],
+            ["Description", dog.description],
+          ];
+          for (const [label, value] of fields) {
+            const term = document.createElement("dt");
+            term.textContent = label;
+            const detail = document.createElement("dd");
+            detail.textContent = value ?? "—";
+            list.append(term, detail);
+          }
+          box.replaceChildren(heading, list);
+        } catch (error) {
+          box.textContent = "Could not load the dog.";
+          console.error(error);
+        }
+      }
+      showDog();
+    </script>
+  </body>
+</html>
