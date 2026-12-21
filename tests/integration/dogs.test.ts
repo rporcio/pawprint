@@ -124,8 +124,9 @@ describe("DELETE /api/dogs/:id", () => {
 
   beforeAll(() => {
     const db = openDatabase(":memory:");
-    db.prepare("INSERT INTO dogs (name) VALUES (?)").run("Doomed");
-    db.prepare("INSERT INTO dogs (name) VALUES (?)").run("Keeper");
+    const insert = db.prepare("INSERT INTO dogs (name, breed, birth_date) VALUES (?, ?, ?)");
+    insert.run("Doomed", "Pug", "2020-01-01");
+    insert.run("Keeper", "Beagle", "2021-01-01");
     server = createApp(db).listen(0);
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });

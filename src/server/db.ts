@@ -5,8 +5,8 @@ import path from "node:path";
 export type Dog = {
   id: number;
   name: string;
-  breed: string | null;
-  birth_date: string | null;
+  breed: string;
+  birth_date: string;
   description: string | null;
   photo_path: string | null;
 };
@@ -65,8 +65,8 @@ export function listDogs(db: DatabaseSync): Dog[] {
 
 export type NewDog = {
   name: string;
-  breed: string | null;
-  birth_date: string | null;
+  breed: string;
+  birth_date: string;
   description: string | null;
 };
 
