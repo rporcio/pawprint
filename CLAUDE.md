@@ -1,52 +1,6 @@
 # Pawprint
 
-A small web app to track my dog: profile, photos, vet visits, weight, travels.
-Public learning project, so never commit secrets or real personal data.
+The project instructions live in AGENTS.md, so every coding agent reads the
+same rules. Claude Code loads them through the import below.
 
-## Stack
-
-- Node.js + TypeScript (strict mode), single package.json, no monorepo tooling
-- Express for the server, SQLite for the database
-- Vitest for tests
-- Keep it simple: prefer plain, readable code over clever abstractions
-
-## Structure
-
-- src/server/ - API and database code
-- src/web/ - pages and UI
-- migrations/ - database schema changes
-- tests/ - tests
-
-## Rules
-
-- Add a test for every new endpoint or piece of logic
-- Never edit a migration that has already been applied; add a new one
-- Store birth date, not age
-- Use fake seed data only
-- Keep each PR to one concern. Don't add features that weren't asked for
-- Explain what you changed and why in plain language, since I'm not deeply
-  familiar with JavaScript/TypeScript; focus on what it does, not how the
-  TypeScript works
-
-## Git workflow
-
-- Never commit or push directly to `main`
-- Do every change on its own branch, named by type: `feature/<short-name>`,
-  `bug/<short-name>`, `chore/<short-name>`, `docs/<short-name>`
-- Changes reach `main` only by merging that branch (e.g. via a pull request)
-- Merge PRs with squash (`gh pr merge --squash`); merge commits are disabled
-
-## Commands
-
-Requires Node.js 22.13 or newer (uses the built-in `node:sqlite`).
-
-- Install: `npm install`
-- Seed fake data: `npm run seed` (replaces all dogs in `data/pawprint.db`)
-- Dev server: `npm run dev` (http://localhost:3000, restarts on file changes)
-- Test: `npm test`
-- Type check: `npm run typecheck`
-- Lint (ESLint, typescript-eslint recommended rules): `npm run lint`
-- Format all files (Prettier, rewrites them): `npm run format`
-- Check formatting without changing files: `npm run format:check`
-- Check (type check + lint + format:check + tests, run before committing):
-  `npm run check`
+@AGENTS.md
