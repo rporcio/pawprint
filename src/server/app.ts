@@ -1,7 +1,7 @@
 import express from "express";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { listDogs } from "./db";
+import { addDog, listDogs } from "./db";
 
 const webDir = path.join(import.meta.dirname, "..", "web");
 
@@ -11,6 +11,35 @@ export function createApp(db: DatabaseSync) {
 
   app.get("/api/dogs", (_req, res) => {
     res.json(listDogs(db));
+  });
+
+  // Turns an optional text field from the form into trimmed text, or null if empty.
+  const optionalText = (value: unknown): string | null | undefined => {
+    if (value === undefined || value === null) return null;
+    if (typeof value !== "string") return undefined;
+    return value.trim() === "" ? null : value.trim();
+  };
+
+  app.post("/api/dogs", express.json(), (req, res) => {
+    const body = req.body ?? {};
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    if (name === "") {
+      res.status(400).json({ error: "Name is required" });
+      return;
+    }
+    const breed = optionalText(body.breed);
+    const birthDate = optionalText(body.birth_date);
+    const description = optionalText(body.description);
+    if (breed === undefined || birthDate === undefined || description === undefined) {
+      res.status(400).json({ error: "Breed, birth date and description must be text" });
+      return;
+    }
+    if (birthDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+      res.status(400).json({ error: "Birth date must look like 2020-05-17" });
+      return;
+    }
+    const dog = addDog(db, { name, breed, birth_date: birthDate, description });
+    res.status(201).json(dog);
   });
 
   // Serves the files in src/web/, so "/" returns src/web/index.html.

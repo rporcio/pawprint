@@ -14,6 +14,22 @@
       li {
         margin-bottom: 1rem;
       }
+      .error {
+        color: #b00020;
+      }
+      form label {
+        display: block;
+        margin-bottom: 0.75rem;
+      }
+      form input,
+      form textarea {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none;
+      }
       .muted {
         color: #666;
       }
@@ -21,11 +37,62 @@
   </head>
   <body>
     <h1>Pawprint</h1>
+    <button type="button" id="add-button">Add a dog</button>
+
+    <form id="add-form" hidden novalidate>
+      <h2>Add a dog</h2>
+      <label>Name <input name="name" /></label>
+      <label>Breed <input name="breed" /></label>
+      <label>Birth date <input name="birth_date" type="date" /></label>
+      <label>Description <textarea name="description" rows="3"></textarea></label>
+      <p id="form-error" class="error" role="alert"></p>
+      <button type="submit">Save</button>
+      <button type="button" id="cancel-button">Cancel</button>
+    </form>
+
     <ul id="dogs">
       <li class="muted">Loading…</li>
     </ul>
 
     <script>
+      const form = document.getElementById("add-form");
+      const formError = document.getElementById("form-error");
+
+      function openForm() {
+        formError.textContent = "";
+        form.hidden = false;
+        form.elements.name.focus();
+      }
+      document.getElementById("add-button").addEventListener("click", openForm);
+      document.getElementById("cancel-button").addEventListener("click", () => {
+        form.reset();
+        form.hidden = true;
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        formError.textContent = "";
+        const data = Object.fromEntries(new FormData(form));
+        try {
+          const response = await fetch("/api/dogs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          if (!response.ok) {
+            const body = await response.json().catch(() => ({}));
+            formError.textContent = body.error ?? "Could not save the dog.";
+            return;
+          }
+          form.reset();
+          form.hidden = true;
+          await showDogs();
+        } catch (error) {
+          formError.textContent = "Could not save the dog.";
+          console.error(error);
+        }
+      });
+
       // Ask the server for the dogs, then show one list item per dog.
       async function showDogs() {
         const list = document.getElementById("dogs");
@@ -36,7 +103,15 @@
 
           list.innerHTML = "";
           if (dogs.length === 0) {
-            list.innerHTML = '<li class="muted">No dogs yet. Run "npm run seed".</li>';
+            list.innerHTML = '<li class="muted">No dogs yet. </li>';
+            const link = document.createElement("a");
+            link.href = "#";
+            link.textContent = "Add a dog";
+            link.addEventListener("click", (event) => {
+              event.preventDefault();
+              openForm();
+            });
+            list.firstChild.append(link);
             return;
           }
           for (const dog of dogs) {
