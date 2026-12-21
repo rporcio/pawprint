@@ -24,6 +24,8 @@ Public learning project, so never commit secrets or real personal data.
 - Store birth date, not age
 - Use fake seed data only
 - Keep each PR to one concern. Don't add features that weren't asked for
+- Don't change package-lock.json unless the task adds, removes or upgrades a
+  dependency. Install with `npm ci`, which leaves it untouched
 - Explain what you changed and why in plain language, since I'm not deeply
   familiar with JavaScript/TypeScript; focus on what it does, not how the
   TypeScript works
