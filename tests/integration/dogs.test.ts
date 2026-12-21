@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createApp } from "../src/server/app";
-import { openDatabase } from "../src/server/db";
+import { createApp } from "../../src/server/app";
+import { openDatabase } from "../../src/server/db";
 
 describe("GET /api/dogs", () => {
   let server: Server;
