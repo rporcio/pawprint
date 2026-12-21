@@ -62,3 +62,20 @@ export function listDogs(db: DatabaseSync): Dog[] {
   // SQLite returns generic rows; we know their shape from the query above.
   return rows as unknown as Dog[];
 }
+
+export type NewDog = {
+  name: string;
+  breed: string | null;
+  birth_date: string | null;
+  description: string | null;
+};
+
+export function addDog(db: DatabaseSync, dog: NewDog): Dog {
+  const result = db
+    .prepare("INSERT INTO dogs (name, breed, birth_date, description) VALUES (?, ?, ?, ?)")
+    .run(dog.name, dog.breed, dog.birth_date, dog.description);
+  const row = db
+    .prepare("SELECT id, name, breed, birth_date, description, photo_path FROM dogs WHERE id = ?")
+    .get(Number(result.lastInsertRowid));
+  return row as unknown as Dog;
+}

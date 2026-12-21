@@ -42,3 +42,58 @@ describe("GET /api/dogs", () => {
     ]);
   });
 });
+
+describe("POST /api/dogs", () => {
+  let server: Server;
+  let baseUrl: string;
+
+  beforeAll(() => {
+    server = createApp(openDatabase(":memory:")).listen(0);
+    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+
+  afterAll(() => {
+    server.close();
+  });
+
+  const post = (body: unknown) =>
+    fetch(`${baseUrl}/api/dogs`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  const list = async () => (await (await fetch(`${baseUrl}/api/dogs`)).json()) as unknown[];
+
+  it("rejects a missing or blank name and saves nothing", async () => {
+    expect((await post({ breed: "Pug" })).status).toBe(400);
+    const blank = await post({ name: "   " });
+    expect(blank.status).toBe(400);
+    expect(await blank.json()).toEqual({ error: "Name is required" });
+    expect(await list()).toEqual([]);
+  });
+
+  it("rejects a malformed birth date", async () => {
+    expect((await post({ name: "Rex", birth_date: "yesterday" })).status).toBe(400);
+    expect(await list()).toEqual([]);
+  });
+
+  it("saves a dog and returns it in the list", async () => {
+    const response = await post({
+      name: " Rex ",
+      breed: "Pug",
+      birth_date: "2022-02-02",
+      description: "",
+    });
+    expect(response.status).toBe(201);
+    const expected = {
+      id: 1,
+      name: "Rex",
+      breed: "Pug",
+      birth_date: "2022-02-02",
+      description: null,
+      photo_path: null,
+    };
+    expect(await response.json()).toEqual(expected);
+    expect(await list()).toEqual([expected]);
+  });
+});
