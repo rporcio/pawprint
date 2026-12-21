@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pawprint</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+      li { margin-bottom: 1rem; }
+      .muted { color: #666; }
+    </style>
+  </head>
+  <body>
+    <h1>Pawprint</h1>
+    <ul id="dogs"><li class="muted">Loading…</li></ul>
+
+    <script>
+      // Ask the server for the dogs, then show one list item per dog.
+      async function showDogs() {
+        const list = document.getElementById("dogs");
+        try {
+          const response = await fetch("/api/dogs");
+          if (!response.ok) throw new Error("Server said " + response.status);
+          const dogs = await response.json();
+
+          list.innerHTML = "";
+          if (dogs.length === 0) {
+            list.innerHTML = '<li class="muted">No dogs yet. Run "npm run seed".</li>';
+            return;
+          }
+          for (const dog of dogs) {
+            const item = document.createElement("li");
+            const name = document.createElement("strong");
+            name.textContent = dog.name;
+            const details = document.createElement("div");
+            details.className = "muted";
+            details.textContent = [dog.breed, dog.birth_date && "born " + dog.birth_date]
+              .filter(Boolean)
+              .join(" · ");
+            const description = document.createElement("div");
+            description.textContent = dog.description ?? "";
+            item.append(name, details, description);
+            list.append(item);
+          }
+        } catch (error) {
+          list.innerHTML = '<li class="muted">Could not load dogs.</li>';
+          console.error(error);
+        }
+      }
+      showDogs();
+    </script>
+  </body>
+</html>
