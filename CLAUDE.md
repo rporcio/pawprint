@@ -23,8 +23,10 @@ Public learning project, so never commit secrets or real personal data.
 - Never edit a migration that has already been applied; add a new one
 - Store birth date, not age
 - Use fake seed data only
+- Keep each PR to one concern. Don't add features that weren't asked for
 - Explain what you changed and why in plain language, since I'm not deeply
-  familiar with JavaScript/TypeScript
+  familiar with JavaScript/TypeScript; focus on what it does, not how the
+  TypeScript works
 
 ## Git workflow
 
@@ -32,6 +34,7 @@ Public learning project, so never commit secrets or real personal data.
 - Do every change on its own branch, named by type: `feature/<short-name>`,
   `bug/<short-name>`, `chore/<short-name>`, `docs/<short-name>`
 - Changes reach `main` only by merging that branch (e.g. via a pull request)
+- Merge PRs with squash (`gh pr merge --squash`); merge commits are disabled
 
 ## Commands
 
