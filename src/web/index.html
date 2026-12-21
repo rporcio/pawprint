@@ -39,11 +39,11 @@
     <h1>Pawprint</h1>
     <button type="button" id="add-button">Add a dog</button>
 
-    <form id="add-form" hidden novalidate>
+    <form id="add-form" hidden>
       <h2>Add a dog</h2>
-      <label>Name <input name="name" /></label>
-      <label>Breed <input name="breed" /></label>
-      <label>Birth date <input name="birth_date" type="date" /></label>
+      <label>Name <input name="name" required /></label>
+      <label>Breed <input name="breed" required /></label>
+      <label>Birth date <input name="birth_date" type="date" required /></label>
       <label>Description <textarea name="description" rows="3"></textarea></label>
       <p id="form-error" class="error" role="alert"></p>
       <button type="submit">Save</button>

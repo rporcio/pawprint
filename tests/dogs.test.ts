@@ -72,8 +72,28 @@ describe("POST /api/dogs", () => {
     expect(await list()).toEqual([]);
   });
 
+  it("rejects a missing or blank breed and saves nothing", async () => {
+    for (const breed of [undefined, "", "   "]) {
+      const response = await post({ name: "Rex", breed, birth_date: "2022-02-02" });
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: "Breed is required" });
+    }
+    expect(await list()).toEqual([]);
+  });
+
+  it("rejects a missing or blank birth date and saves nothing", async () => {
+    for (const birth_date of [undefined, "", "   "]) {
+      const response = await post({ name: "Rex", breed: "Pug", birth_date });
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: "Birth date is required" });
+    }
+    expect(await list()).toEqual([]);
+  });
+
   it("rejects a malformed birth date", async () => {
-    expect((await post({ name: "Rex", birth_date: "yesterday" })).status).toBe(400);
+    const response = await post({ name: "Rex", breed: "Pug", birth_date: "yesterday" });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Birth date must look like 2020-05-17" });
     expect(await list()).toEqual([]);
   });
 
@@ -175,5 +195,32 @@ describe("dog page", () => {
     const response = await fetch(`${baseUrl}/dogs/99`);
     expect(response.status).toBe(404);
     expect(await response.text()).toContain("Dog not found");
+  });
+});
+
+describe("add-dog form", () => {
+  let server: Server;
+  let baseUrl: string;
+
+  beforeAll(() => {
+    server = createApp(openDatabase(":memory:")).listen(0);
+    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+
+  afterAll(() => {
+    server.close();
+  });
+
+  // There are no browser tests, so this checks the HTML the browser is given:
+  // the browser itself refuses to submit a form while a `required` field is empty.
+  it("requires name, breed and birth date", async () => {
+    const html = await (await fetch(`${baseUrl}/`)).text();
+    const form = html.match(/<form id="add-form"[^>]*>/)?.[0];
+    expect(form).toBeDefined();
+    expect(form).not.toContain("novalidate");
+    for (const field of ["name", "breed", "birth_date"]) {
+      expect(html).toMatch(new RegExp(`<input name="${field}"[^>]*\\brequired\\b`));
+    }
+    expect(html).not.toMatch(/<textarea name="description"[^>]*\brequired\b/);
   });
 });
