@@ -47,6 +47,19 @@ test.describe("adding a dog", () => {
     expect(countDogs()).toBe(3);
   });
 
+  test("shows an error and saves nothing for a birth date in the future", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Add a dog" }).click();
+    await page.getByLabel("Name").fill("Mochi");
+    await page.getByLabel("Breed").fill("Shiba Inu");
+    await page.getByLabel("Birth date").fill("2999-01-01");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect(page.locator("#form-error")).toHaveText("Birth date can't be in the future");
+    await expect(page.locator("#add-form")).toBeVisible();
+    expect(countDogs()).toBe(2);
+  });
+
   for (const missing of ["Breed", "Birth date"]) {
     test(`won't submit without a ${missing.toLowerCase()}`, async ({ page }) => {
       await page.goto("/");
@@ -67,6 +80,25 @@ test.describe("adding a dog", () => {
       await expect(dogItem(page, "Mochi")).toHaveCount(0);
     });
   }
+});
+
+test.describe("age", () => {
+  // Fix the browser's clock, so the expected ages don't change over time.
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2024, 5, 15, 12));
+  });
+
+  test("is shown for each dog in the list", async ({ page }) => {
+    await page.goto("/");
+    await expect(dogItem(page, "Biscuit")).toContainText("born 2019-04-12 (5 years, 2 months)");
+    await expect(dogItem(page, "Pepper")).toContainText("born 2021-09-30 (2 years, 8 months)");
+  });
+
+  test("is shown next to the birth date on the dog's page", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Pepper", exact: true }).click();
+    await expect(page.locator("#dog dl")).toContainText("2021-09-30 (2 years, 8 months)");
+  });
 });
 
 test.describe("deleting a dog", () => {

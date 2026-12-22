@@ -14,9 +14,20 @@ function optionalText(value: unknown): string | null | undefined {
   return value.trim() === "" ? null : value.trim();
 }
 
+// Writes a date the way we store it, like 2020-05-17, using the computer's own time zone.
+function dateText(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 // Checks the body of a "new dog" request. Gives back either the cleaned-up dog
 // (text trimmed, empty description as null) or the error message to show.
-export function validateNewDog(body: unknown): { dog: NewDog } | { error: string } {
+// Tests pass a fixed "today"; otherwise it is the real one.
+export function validateNewDog(
+  body: unknown,
+  today = new Date(),
+): { dog: NewDog } | { error: string } {
   const fields = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
   const name = typeof fields.name === "string" ? fields.name.trim() : "";
   if (name === "") return { error: "Name is required" };
@@ -33,5 +44,7 @@ export function validateNewDog(body: unknown): { dog: NewDog } | { error: string
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
     return { error: "Birth date must look like 2020-05-17" };
   }
+  // Dates written like 2020-05-17 sort in date order, so comparing the text works.
+  if (birthDate > dateText(today)) return { error: "Birth date can't be in the future" };
   return { dog: { name, breed, birth_date: birthDate, description } };
 }

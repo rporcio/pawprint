@@ -20,7 +20,9 @@
     <p><a href="/">&larr; Back to all dogs</a></p>
     <div id="dog"><p class="muted">Loading…</p></div>
 
-    <script>
+    <script type="module">
+      import { birthDateWithAge } from "/age.js";
+
       async function showDog() {
         const box = document.getElementById("dog");
         const id = location.pathname.split("/").pop();
@@ -40,7 +42,7 @@
           const list = document.createElement("dl");
           const fields = [
             ["Breed", dog.breed],
-            ["Birth date", dog.birth_date],
+            ["Birth date", birthDateWithAge(dog.birth_date, new Date())],
             ["Description", dog.description],
           ];
           for (const [label, value] of fields) {

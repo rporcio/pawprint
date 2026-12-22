@@ -70,6 +70,21 @@ describe("validateNewDog", () => {
       });
     }
   });
+
+  it("rejects a birth date in the future, but accepts today", () => {
+    // Early and late in the day, so a time zone mix-up would show.
+    for (const today of [new Date(2024, 2, 5, 0, 30), new Date(2024, 2, 5, 23, 30)]) {
+      const check = (birth_date: string) => validateNewDog({ ...valid, birth_date }, today);
+      const accepted = (birth_date: string) => ({
+        dog: { ...valid, birth_date, description: null },
+      });
+      expect(check("2024-03-04")).toEqual(accepted("2024-03-04"));
+      expect(check("2024-03-05")).toEqual(accepted("2024-03-05"));
+      for (const future of ["2024-03-06", "2024-10-01", "2025-01-01"]) {
+        expect(check(future)).toEqual({ error: "Birth date can't be in the future" });
+      }
+    }
+  });
 });
 
 describe("parseId", () => {
