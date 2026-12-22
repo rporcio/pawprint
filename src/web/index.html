@@ -4,58 +4,36 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pawprint</title>
-    <style>
-      body {
-        font-family: system-ui, sans-serif;
-        max-width: 40rem;
-        margin: 2rem auto;
-        padding: 0 1rem;
-      }
-      li {
-        margin-bottom: 1rem;
-      }
-      .error {
-        color: #b00020;
-      }
-      form label {
-        display: block;
-        margin-bottom: 0.75rem;
-      }
-      form input,
-      form textarea {
-        display: block;
-        width: 100%;
-        box-sizing: border-box;
-      }
-      [hidden] {
-        display: none;
-      }
-      .muted {
-        color: #666;
-      }
-    </style>
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <h1>Pawprint</h1>
-    <button type="button" id="add-button">Add a dog</button>
+    <main>
+      <header>
+        <h1>Pawprint</h1>
+        <button type="button" id="add-button" class="main">Add a dog</button>
+      </header>
 
-    <form id="add-form" hidden>
-      <h2>Add a dog</h2>
-      <label>Name <input name="name" required /></label>
-      <label>Breed <input name="breed" required /></label>
-      <label>Birth date <input name="birth_date" type="date" required /></label>
-      <label>Description <textarea name="description" rows="3"></textarea></label>
-      <p id="form-error" class="error" role="alert"></p>
-      <button type="submit">Save</button>
-      <button type="button" id="cancel-button">Cancel</button>
-    </form>
+      <form id="add-form" class="panel" hidden>
+        <h2>Add a dog</h2>
+        <div class="fields">
+          <label>Name <input name="name" required /></label>
+          <label>Breed <input name="breed" required /></label>
+          <label>Birth date <input name="birth_date" type="date" required /></label>
+        </div>
+        <label>Description <textarea name="description" rows="3"></textarea></label>
+        <p id="form-error" class="error" role="alert"></p>
+        <button type="submit" class="main">Save</button>
+        <button type="button" id="cancel-button" class="second">Cancel</button>
+      </form>
 
-    <ul id="dogs">
-      <li class="muted">Loading…</li>
-    </ul>
+      <ul id="dogs" class="dogs">
+        <li class="panel message">Loading…</li>
+      </ul>
+    </main>
 
     <script type="module">
       import { birthDateWithAge } from "/age.js";
+      import { instantPhoto } from "/instant-photo.js";
 
       const form = document.getElementById("add-form");
       const formError = document.getElementById("form-error");
@@ -126,7 +104,7 @@
 
           list.innerHTML = "";
           if (dogs.length === 0) {
-            list.innerHTML = '<li class="muted">No dogs yet. </li>';
+            list.innerHTML = '<li class="panel message">No dogs yet. </li>';
             const link = document.createElement("a");
             link.href = "#";
             link.textContent = "Add a dog";
@@ -139,29 +117,37 @@
           }
           for (const dog of dogs) {
             const item = document.createElement("li");
+            item.className = "dog-card";
             const name = document.createElement("strong");
             const nameLink = document.createElement("a");
             nameLink.href = "/dogs/" + dog.id;
             nameLink.textContent = dog.name;
             name.append(nameLink);
             const details = document.createElement("div");
-            details.className = "muted";
             details.textContent =
               dog.breed + " · born " + birthDateWithAge(dog.birth_date, new Date());
             const description = document.createElement("div");
             description.textContent = dog.description ?? "";
             const deleteButton = document.createElement("button");
             deleteButton.type = "button";
+            deleteButton.className = "delete";
             deleteButton.textContent = "Delete";
             deleteButton.addEventListener("click", () => deleteDog(dog, item));
             const itemError = document.createElement("div");
             itemError.className = "error";
             itemError.setAttribute("role", "alert");
-            item.append(name, details, description, deleteButton, itemError);
+            item.append(
+              instantPhoto(dog.name),
+              name,
+              details,
+              description,
+              deleteButton,
+              itemError,
+            );
             list.append(item);
           }
         } catch (error) {
-          list.innerHTML = '<li class="muted">Could not load dogs.</li>';
+          list.innerHTML = '<li class="error message">Could not load dogs.</li>';
           console.error(error);
         }
       }
