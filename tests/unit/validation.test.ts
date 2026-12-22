@@ -71,6 +71,27 @@ describe("validateNewDog", () => {
     }
   });
 
+  it.each([
+    ["2022-02-31", "February never has 31 days"],
+    ["2022-04-31", "April has 30 days"],
+    ["2023-02-29", "not a leap year"],
+    ["1900-02-29", "not a leap year either, although 1900 divides by 4"],
+    ["2022-13-45", "no month 13"],
+    ["2022-00-10", "no month 0"],
+    ["2022-05-00", "no day 0"],
+    ["2999-02-31", "in the future too, but not being real matters more"],
+  ])("rejects %s, which isn't a real date: %s", (birth_date) => {
+    expect(validateNewDog({ ...valid, birth_date })).toEqual({
+      error: "Birth date must be a real date",
+    });
+  });
+
+  it.each(["2024-02-29", "2000-02-29", "2022-12-31"])("accepts %s, a real date", (birth_date) => {
+    expect(validateNewDog({ ...valid, birth_date })).toEqual({
+      dog: { ...valid, birth_date, description: null },
+    });
+  });
+
   it("rejects a birth date in the future, but accepts today", () => {
     // Early and late in the day, so a time zone mix-up would show.
     for (const today of [new Date(2024, 2, 5, 0, 30), new Date(2024, 2, 5, 23, 30)]) {
