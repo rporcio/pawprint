@@ -21,7 +21,8 @@ function dateText(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-// Checks the body of a "new dog" request. Gives back either the cleaned-up dog
+// Checks the details sent when adding or editing a dog. Both use these same rules.
+// Gives back either the cleaned-up dog
 // (text trimmed, empty description as null) or the error message to show.
 // Tests pass a fixed "today"; otherwise it is the real one.
 export function validateNewDog(

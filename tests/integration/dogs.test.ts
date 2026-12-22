@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createApp } from "../../src/server/app";
@@ -122,6 +122,92 @@ describe("POST /api/dogs", () => {
     };
     expect(await response.json()).toEqual(expected);
     expect(await list()).toEqual([expected]);
+  });
+});
+
+describe("PUT /api/dogs/:id", () => {
+  let server: Server;
+  let baseUrl: string;
+
+  const testy = {
+    id: 1,
+    name: "Testy",
+    breed: "Poodle",
+    birth_date: "2020-01-01",
+    description: "A test dog.",
+    photo_path: "testy.jpg",
+  };
+
+  // A fresh database for each test, so one test's edits don't affect another.
+  beforeEach(() => {
+    const db = openDatabase(":memory:");
+    db.prepare(
+      "INSERT INTO dogs (name, breed, birth_date, description, photo_path) VALUES (?, ?, ?, ?, ?)",
+    ).run(testy.name, testy.breed, testy.birth_date, testy.description, testy.photo_path);
+    server = createApp(db).listen(0);
+    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+
+  afterEach(() => {
+    server.close();
+  });
+
+  const put = (id: string, body: unknown) =>
+    fetch(`${baseUrl}/api/dogs/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  const list = async () => (await (await fetch(`${baseUrl}/api/dogs`)).json()) as unknown[];
+
+  const valid = { name: "Rex", breed: "Pug", birth_date: "2022-02-02", description: "Edited." };
+
+  it("updates the dog, returns it, and keeps its id and photo", async () => {
+    const response = await put("1", { ...valid, name: " Rex " });
+    expect(response.status).toBe(200);
+    const expected = { ...testy, ...valid };
+    expect(await response.json()).toEqual(expected);
+    expect(await list()).toEqual([expected]);
+  });
+
+  it("clears the description when it's empty or left out", async () => {
+    for (const description of ["", undefined]) {
+      await put("1", valid);
+      const response = await put("1", { ...valid, description });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ description: null });
+    }
+  });
+
+  const notText = "Breed, birth date and description must be text";
+  it.each([
+    [{ name: undefined }, "Name is required"],
+    [{ name: "   " }, "Name is required"],
+    [{ breed: undefined }, "Breed is required"],
+    [{ breed: "   " }, "Breed is required"],
+    [{ birth_date: undefined }, "Birth date is required"],
+    [{ birth_date: "   " }, "Birth date is required"],
+    [{ birth_date: "yesterday" }, "Birth date must look like 2020-05-17"],
+    [{ birth_date: "2999-01-01" }, "Birth date can't be in the future"],
+    [{ breed: 5 }, notText],
+    [{ birth_date: 20220202 }, notText],
+    [{ description: ["a"] }, notText],
+  ])("rejects %j and changes nothing", async (broken, error) => {
+    const response = await put("1", { ...valid, ...broken });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error });
+    expect(await list()).toEqual([testy]);
+  });
+
+  it("returns 404 for a missing or invalid id, even with invalid details", async () => {
+    for (const id of ["99", "abc"]) {
+      for (const body of [valid, {}]) {
+        const response = await put(id, body);
+        expect(response.status).toBe(404);
+        expect(await response.json()).toEqual({ error: "Dog not found" });
+      }
+    }
+    expect(await list()).toEqual([testy]);
   });
 });
 

@@ -11,6 +11,22 @@
         margin: 2rem auto;
         padding: 0 1rem;
       }
+      .error {
+        color: #b00020;
+      }
+      form label {
+        display: block;
+        margin-bottom: 0.75rem;
+      }
+      form input,
+      form textarea {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none;
+      }
       .muted {
         color: #666;
       }
@@ -19,46 +35,109 @@
   <body>
     <p><a href="/">&larr; Back to all dogs</a></p>
     <div id="dog"><p class="muted">Loading…</p></div>
+    <button type="button" id="edit-button" hidden>Edit</button>
+
+    <form id="edit-form" hidden>
+      <h2>Edit dog</h2>
+      <label>Name <input name="name" required /></label>
+      <label>Breed <input name="breed" required /></label>
+      <label>Birth date <input name="birth_date" type="date" required /></label>
+      <label>Description <textarea name="description" rows="3"></textarea></label>
+      <p id="form-error" class="error" role="alert"></p>
+      <button type="submit">Save</button>
+      <button type="button" id="cancel-button">Cancel</button>
+    </form>
 
     <script type="module">
       import { birthDateWithAge } from "/age.js";
 
-      async function showDog() {
-        const box = document.getElementById("dog");
-        const id = location.pathname.split("/").pop();
+      const box = document.getElementById("dog");
+      const editButton = document.getElementById("edit-button");
+      const form = document.getElementById("edit-form");
+      const formError = document.getElementById("form-error");
+      const dogUrl = "/api/dogs/" + encodeURIComponent(location.pathname.split("/").pop());
+
+      // The dog as last saved. The page and the edit form are both filled in from it.
+      let dog;
+
+      // Switches between the dog's details (with the Edit button) and the edit form.
+      function setEditing(editing) {
+        box.hidden = editing;
+        editButton.hidden = editing;
+        form.hidden = !editing;
+      }
+
+      function showDetails() {
+        document.title = dog.name + " – Pawprint";
+        const heading = document.createElement("h1");
+        heading.textContent = dog.name;
+        const list = document.createElement("dl");
+        const fields = [
+          ["Breed", dog.breed],
+          ["Birth date", birthDateWithAge(dog.birth_date, new Date())],
+          ["Description", dog.description],
+        ];
+        for (const [label, value] of fields) {
+          const term = document.createElement("dt");
+          term.textContent = label;
+          const detail = document.createElement("dd");
+          detail.textContent = value ?? "—";
+          list.append(term, detail);
+        }
+        box.replaceChildren(heading, list);
+        setEditing(false);
+      }
+
+      editButton.addEventListener("click", () => {
+        formError.textContent = "";
+        for (const field of ["name", "breed", "birth_date", "description"]) {
+          form.elements[field].value = dog[field] ?? "";
+        }
+        setEditing(true);
+        form.elements.name.focus();
+      });
+
+      document.getElementById("cancel-button").addEventListener("click", () => setEditing(false));
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        formError.textContent = "";
         try {
-          const response = await fetch("/api/dogs/" + encodeURIComponent(id));
+          const response = await fetch(dogUrl, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          });
+          if (!response.ok) {
+            const body = await response.json().catch(() => ({}));
+            formError.textContent = body.error ?? "Could not save the dog.";
+            return;
+          }
+          dog = await response.json();
+          showDetails();
+        } catch (error) {
+          formError.textContent = "Could not save the dog.";
+          console.error(error);
+        }
+      });
+
+      async function loadDog() {
+        try {
+          const response = await fetch(dogUrl);
           if (response.status === 404) {
             box.textContent = "Dog not found";
             document.title = "Dog not found – Pawprint";
             return;
           }
           if (!response.ok) throw new Error("Server said " + response.status);
-          const dog = await response.json();
-          document.title = dog.name + " – Pawprint";
-
-          const heading = document.createElement("h1");
-          heading.textContent = dog.name;
-          const list = document.createElement("dl");
-          const fields = [
-            ["Breed", dog.breed],
-            ["Birth date", birthDateWithAge(dog.birth_date, new Date())],
-            ["Description", dog.description],
-          ];
-          for (const [label, value] of fields) {
-            const term = document.createElement("dt");
-            term.textContent = label;
-            const detail = document.createElement("dd");
-            detail.textContent = value ?? "—";
-            list.append(term, detail);
-          }
-          box.replaceChildren(heading, list);
+          dog = await response.json();
+          showDetails();
         } catch (error) {
           box.textContent = "Could not load the dog.";
           console.error(error);
         }
       }
-      showDog();
+      loadDog();
     </script>
   </body>
 </html>

@@ -1,7 +1,7 @@
 import express from "express";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { addDog, deleteDog, getDog, listDogs } from "./db";
+import { addDog, deleteDog, getDog, listDogs, updateDog } from "./db";
 import { parseId, validateNewDog } from "./validation";
 
 const webDir = path.join(import.meta.dirname, "..", "web");
@@ -37,6 +37,21 @@ export function createApp(db: DatabaseSync) {
       return;
     }
     res.status(201).json(addDog(db, result.dog));
+  });
+
+  // Replaces a dog's details, using the same rules as adding one.
+  app.put("/api/dogs/:id", express.json(), (req, res) => {
+    const id = parseId(req.params.id);
+    if (!getDog(db, id)) {
+      res.status(404).json({ error: "Dog not found" });
+      return;
+    }
+    const result = validateNewDog(req.body);
+    if ("error" in result) {
+      res.status(400).json({ error: result.error });
+      return;
+    }
+    res.json(updateDog(db, id, result.dog));
   });
 
   app.delete("/api/dogs/:id", (req, res) => {
