@@ -97,6 +97,13 @@ describe("POST /api/dogs", () => {
     expect(await list()).toEqual([]);
   });
 
+  it("rejects a birth date in the future and saves nothing", async () => {
+    const response = await post({ name: "Rex", breed: "Pug", birth_date: "2999-01-01" });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Birth date can't be in the future" });
+    expect(await list()).toEqual([]);
+  });
+
   it("saves a dog and returns it in the list", async () => {
     const response = await post({
       name: " Rex ",
