@@ -43,6 +43,16 @@ page looks, also read `docs/design/README.md` and look at every image in it
 and in the ticket. For exact sizes and spacing, read the reference pages and
 stylesheet next to those images.
 
+**Stop before planning if a design decision is missing.** That is the case
+when neither the guide nor the ticket shows the design, and the ticket needs:
+
+- a completely new page, or a new layout for an existing one
+- something that doesn't fit the guide, or would change it
+- a choice between quite different designs that affects how the feature is used
+
+Say what needs deciding and offer to draw two or three options. Continue only
+once the user has chosen one, and follow that choice in the plan.
+
 Then present a plan:
 
 - What you'll build, in plain language
@@ -56,13 +66,14 @@ Then present a plan:
   blocks and styles you'll reuse, and anything new the guide doesn't show
 - Anything you're unsure about, or a choice the user should make
 
-**If the ticket adds something to a page that neither the guide nor the
-ticket shows** (a new section, chart or kind of form), draw it before you
-present the plan. Make a small web page in a temporary folder outside the
-repository, using the guide's colours and building blocks and made-up dogs.
-Take screenshots of it at 1280px and 390px wide, and show them with the plan,
-so approving the plan also approves the look. A small addition the guide
-already covers, such as one more button or field, needs no sketch.
+**If the ticket adds something smaller that neither the guide nor the ticket
+shows**, such as a new section, chart or kind of form on an existing page,
+draw a sketch before you present the plan. Make a small web page in a
+temporary folder outside the repository, using the guide's colours and
+building blocks and made-up dogs. Take screenshots of it at 1280px and 390px
+wide, and show them in their own part of the plan, headed "New design, needs
+your approval". An addition the guide already covers, such as one more button
+or field, needs no sketch.
 
 Then **stop and wait for the user's reply**. Do not write code yet.
 
@@ -79,8 +90,9 @@ Then **stop and wait for the user's reply**. Do not write code yet.
   the test pass. This proves the test catches the bug and the fix works.
 - Do exactly what the approved plan says. If you find the plan needs to
   change in a meaningful way, stop and explain before going on.
-- If the user approved a sketch, add its page and images to `docs/design/`
-  and list them in the guide, so later tickets can follow them.
+- If the user chose a design option or approved a sketch, add its page and
+  images to `docs/design/` and list them in the guide, so later tickets can
+  follow them.
 - Plain, readable TypeScript. Store birth dates, not ages. Fake data only.
 
 ## 5. Add tests
@@ -109,9 +121,9 @@ Only for tickets that change how a page looks:
 - Take screenshots of every changed page and state at 1280px and 390px wide,
   including forms, errors and empty states. Save them in a temporary folder
   outside the repository.
-- Look at each one next to its guide image or approved sketch. Compare the
-  layout, proportions, colours, fonts and spacing, and check that nothing is
-  cut off, overlapping or scrolling sideways.
+- Look at each one next to its guide image, chosen option or approved
+  sketch. Compare the layout, proportions, colours, fonts and spacing, and
+  check that nothing is cut off, overlapping or scrolling sideways.
 - Fix every difference that isn't deliberate, then take new screenshots.
 - Never change a guide image to match what you built. If the design itself
   should change, ask the user.
