@@ -38,7 +38,12 @@ user.
 
 ## 3. Show the plan and wait
 
-Explore the code you need to understand first, then present a plan:
+Explore the code you need to understand first. If the ticket changes how a
+page looks, also read `docs/design/README.md` and look at every image in it
+and in the ticket. For exact sizes and spacing, read the reference pages and
+stylesheet next to those images.
+
+Then present a plan:
 
 - What you'll build, in plain language
 - Files to add or change (src/server, src/web, migrations, tests)
@@ -47,7 +52,17 @@ Explore the code you need to understand first, then present a plan:
   a unit or an integration test (see step 5)
 - Any existing test you'll change, and why the ticket changes what it expects
 - Anything that can't be tested automatically, and how it will be checked
+- If a page's look changes: which guide images you'll follow, which building
+  blocks and styles you'll reuse, and anything new the guide doesn't show
 - Anything you're unsure about, or a choice the user should make
+
+**If the ticket adds something to a page that neither the guide nor the
+ticket shows** (a new section, chart or kind of form), draw it before you
+present the plan. Make a small web page in a temporary folder outside the
+repository, using the guide's colours and building blocks and made-up dogs.
+Take screenshots of it at 1280px and 390px wide, and show them with the plan,
+so approving the plan also approves the look. A small addition the guide
+already covers, such as one more button or field, needs no sketch.
 
 Then **stop and wait for the user's reply**. Do not write code yet.
 
@@ -64,6 +79,8 @@ Then **stop and wait for the user's reply**. Do not write code yet.
   the test pass. This proves the test catches the bug and the fix works.
 - Do exactly what the approved plan says. If you find the plan needs to
   change in a meaningful way, stop and explain before going on.
+- If the user approved a sketch, add its page and images to `docs/design/`
+  and list them in the guide, so later tickets can follow them.
 - Plain, readable TypeScript. Store birth dates, not ages. Fake data only.
 
 ## 5. Add tests
@@ -82,14 +99,31 @@ Then **stop and wait for the user's reply**. Do not write code yet.
   code. Change a test only when the ticket really changes the expected
   behaviour, as agreed in the plan, and say so in the PR.
 
-## 6. Run the checks
+## 6. Compare with the design
+
+Only for tickets that change how a page looks:
+
+- Run the app with a temporary database holding only made-up dogs (set
+  `DATABASE_PATH` and `PORT`). Never use `data/pawprint.db`: it may hold real
+  data. Stop the app when you're done.
+- Take screenshots of every changed page and state at 1280px and 390px wide,
+  including forms, errors and empty states. Save them in a temporary folder
+  outside the repository.
+- Look at each one next to its guide image or approved sketch. Compare the
+  layout, proportions, colours, fonts and spacing, and check that nothing is
+  cut off, overlapping or scrolling sideways.
+- Fix every difference that isn't deliberate, then take new screenshots.
+- Never change a guide image to match what you built. If the design itself
+  should change, ask the user.
+
+## 7. Run the checks
 
 - Run `npm run format`, then `npm run check`.
 - Fix every failure and run `npm run check` again until it passes.
 - If something still fails after a reasonable effort, stop and show the
   user the output instead of committing.
 
-## 7. Commit, push, open a PR
+## 8. Commit, push, open a PR
 
 - Review `git status` and `git diff`; commit only files that belong to this
   ticket, never `data/`, `.env` or other secrets.
@@ -102,14 +136,17 @@ Then **stop and wait for the user's reply**. Do not write code yet.
     was tested, any existing tests changed and why, what was not tested
     automatically (and how it was checked, or that it wasn't), and the line
     `Closes #$ARGUMENTS`
+  - If a page's look changed, also say which screens and widths were compared
+    with which guide images, and explain any deliberate difference
 - Never merge the PR yourself.
 
-## 8. Explain the changes
+## 9. Explain the changes
 
 Finish with a plain-language explanation for someone not deeply familiar
 with JavaScript/TypeScript:
 
 - What changed, file by file, and why
 - How the tests prove each acceptance criterion
+- If a page's look changed, the final screenshots
 - Anything left out or worth doing next
 - The PR link
