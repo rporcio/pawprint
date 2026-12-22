@@ -80,6 +80,15 @@ export function addDog(db: DatabaseSync, dog: NewDog): Dog {
   return row as unknown as Dog;
 }
 
+// Replaces a dog's details; its id and photo stay the same. Returns the updated
+// dog, or undefined if no dog with that id exists.
+export function updateDog(db: DatabaseSync, id: number, dog: NewDog): Dog | undefined {
+  db.prepare(
+    "UPDATE dogs SET name = ?, breed = ?, birth_date = ?, description = ? WHERE id = ?",
+  ).run(dog.name, dog.breed, dog.birth_date, dog.description, id);
+  return getDog(db, id);
+}
+
 // Removes a dog. Returns false if no dog with that id exists.
 export function deleteDog(db: DatabaseSync, id: number): boolean {
   const result = db.prepare("DELETE FROM dogs WHERE id = ?").run(id);

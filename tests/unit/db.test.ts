@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { addDog, deleteDog, getDog, listDogs, openDatabase } from "../../src/server/db";
+import { addDog, deleteDog, getDog, listDogs, openDatabase, updateDog } from "../../src/server/db";
 
 describe("dog database functions", () => {
   let db: DatabaseSync;
@@ -36,6 +36,24 @@ describe("dog database functions", () => {
     expect(getDog(db, saved.id)).toEqual(saved);
     expect(getDog(db, 99)).toBeUndefined();
     expect(getDog(db, NaN)).toBeUndefined();
+  });
+
+  it("updateDog changes only that dog's details, keeping its id and photo", () => {
+    const first = addDog(db, rex);
+    const second = addDog(db, bella);
+    db.prepare("UPDATE dogs SET photo_path = 'rex.jpg' WHERE id = ?").run(first.id);
+
+    const changes = { name: "Max", breed: "Boxer", birth_date: "2020-03-04", description: "Calm." };
+    const expected = { id: first.id, ...changes, photo_path: "rex.jpg" };
+    expect(updateDog(db, first.id, changes)).toEqual(expected);
+    expect(listDogs(db)).toEqual([expected, second]);
+  });
+
+  it("updateDog gives undefined and changes nothing when the dog doesn't exist", () => {
+    const saved = addDog(db, rex);
+    expect(updateDog(db, 99, bella)).toBeUndefined();
+    expect(updateDog(db, NaN, bella)).toBeUndefined();
+    expect(listDogs(db)).toEqual([saved]);
   });
 
   it("deleteDog removes only that dog and says whether it existed", () => {

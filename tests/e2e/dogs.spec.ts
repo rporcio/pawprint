@@ -148,3 +148,81 @@ test.describe("dog page", () => {
     await expect(page).toHaveTitle("Dog not found – Pawprint");
   });
 });
+
+test.describe("editing a dog", () => {
+  test.beforeEach(async ({ page }) => {
+    // Fix the browser's clock, so the expected age doesn't change over time.
+    await page.clock.setFixedTime(new Date(2024, 5, 15, 12));
+    await page.goto("/");
+    await page.getByRole("link", { name: "Pepper", exact: true }).click();
+    await page.getByRole("button", { name: "Edit" }).click();
+  });
+
+  test("opens filled in, and saving updates the page", async ({ page }) => {
+    await expect(page.getByLabel("Name")).toHaveValue(pepper.name);
+    await expect(page.getByLabel("Breed")).toHaveValue(pepper.breed);
+    await expect(page.getByLabel("Birth date")).toHaveValue(pepper.birth_date);
+    await expect(page.getByLabel("Description")).toHaveValue(pepper.description);
+    await expect(page.locator("#dog")).toBeHidden();
+
+    await page.getByLabel("Name").fill("Peppa");
+    await page.getByLabel("Breed").fill("Collie");
+    await page.getByLabel("Birth date").fill("2020-05-15");
+    await page.getByLabel("Description").fill("Retired from herding.");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    // Check right after saving, then again after a reload to prove it was stored.
+    for (const reload of [false, true]) {
+      if (reload) await page.reload();
+      await expect(page.locator("#edit-form")).toBeHidden();
+      await expect(page).toHaveTitle("Peppa – Pawprint");
+      await expect(page.getByRole("heading", { name: "Peppa" })).toBeVisible();
+      await expect(page.locator("#dog dd")).toHaveText([
+        "Collie",
+        "2020-05-15 (4 years, 1 month)",
+        "Retired from herding.",
+      ]);
+    }
+  });
+
+  test("Cancel leaves the dog unchanged and forgets what was typed", async ({ page }) => {
+    await page.getByLabel("Name").fill("Oops");
+    await page.getByRole("button", { name: "Cancel" }).click();
+
+    await expect(page.locator("#edit-form")).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Pepper" })).toBeVisible();
+    await page.getByRole("button", { name: "Edit" }).click();
+    await expect(page.getByLabel("Name")).toHaveValue("Pepper");
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Pepper" })).toBeVisible();
+  });
+
+  for (const field of ["Name", "Breed", "Birth date"]) {
+    test(`won't submit without a ${field.toLowerCase()}`, async ({ page }) => {
+      let sent = false;
+      page.on("request", (request) => {
+        if (request.method() === "PUT") sent = true;
+      });
+      await page.getByLabel(field).fill("");
+      await page.getByRole("button", { name: "Save" }).click();
+
+      await expect(page.getByLabel(field)).toHaveJSProperty("validity.valid", false);
+      await expect(page.locator("#edit-form")).toBeVisible();
+      await page.reload();
+      await expect(page.getByRole("heading", { name: "Pepper" })).toBeVisible();
+      expect(sent).toBe(false);
+    });
+  }
+
+  test("shows the server's error, keeps what was typed, and saves nothing", async ({ page }) => {
+    await page.getByLabel("Name").fill("Peppa");
+    await page.getByLabel("Birth date").fill("2999-01-01");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect(page.locator("#form-error")).toHaveText("Birth date can't be in the future");
+    await expect(page.getByLabel("Name")).toHaveValue("Peppa");
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Pepper" })).toBeVisible();
+  });
+});
