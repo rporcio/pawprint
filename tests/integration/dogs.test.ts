@@ -97,6 +97,13 @@ describe("POST /api/dogs", () => {
     expect(await list()).toEqual([]);
   });
 
+  it("rejects a birth date that doesn't exist and saves nothing", async () => {
+    const response = await post({ name: "Rex", breed: "Pug", birth_date: "2022-02-31" });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Birth date must be a real date" });
+    expect(await list()).toEqual([]);
+  });
+
   it("rejects a birth date in the future and saves nothing", async () => {
     const response = await post({ name: "Rex", breed: "Pug", birth_date: "2999-01-01" });
     expect(response.status).toBe(400);
@@ -188,6 +195,7 @@ describe("PUT /api/dogs/:id", () => {
     [{ birth_date: undefined }, "Birth date is required"],
     [{ birth_date: "   " }, "Birth date is required"],
     [{ birth_date: "yesterday" }, "Birth date must look like 2020-05-17"],
+    [{ birth_date: "2022-02-31" }, "Birth date must be a real date"],
     [{ birth_date: "2999-01-01" }, "Birth date can't be in the future"],
     [{ breed: 5 }, notText],
     [{ birth_date: 20220202 }, notText],
