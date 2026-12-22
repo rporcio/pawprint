@@ -1,0 +1,79 @@
+# Pawprint design guide
+
+How Pawprint should look: a warm scrapbook about your dog. Use this guide for any
+change to a page, and reuse the building blocks below before inventing new ones.
+
+The images show the look. The small web pages next to them, with their shared
+[scrapbook.css](scrapbook/scrapbook.css), hold the exact sizes, spacing and
+colours; open one in a browser to see it at any width. They are drawings for
+reference, not part of the app, and all dogs in them are made up.
+
+## Colours
+
+| Use                                 | Colour    |
+| ----------------------------------- | --------- |
+| Page background, pink               | `#ffd3cb` |
+| Text                                | `#3a1822` |
+| Main accent: buttons, links, labels | `#a81f45` |
+| Placeholder and highlights, yellow  | `#ffe27a` |
+| Tape                                | `#ffeb9c` |
+| Form field borders                  | `#b98a90` |
+| Panels                              | `#ffffff` |
+| Errors                              | `#b00020` |
+
+## Fonts
+
+- **Baloo 2**, bold: headings and dog names
+- **Nunito**: everything else
+- **Patrick Hand**: photo captions only
+
+The reference pages load these from Google Fonts. The app itself should keep its
+own copies, so it loads nothing from other websites.
+
+## Building blocks
+
+- **Instant photo**: white frame, soft shadow, slight tilt, a strip of yellow tape
+  on top and the dog's name as a handwritten caption. Without a photo it shows the
+  paw print.
+- **Panel**: white with large rounded corners. Holds forms and messages.
+- **Buttons**: pill-shaped. Filled for the main action, outlined for a secondary
+  one, underlined text for Delete.
+- **Form**: labels above the fields; short fields side by side when there is room.
+- **Error**: red bold text in a red outline, on white.
+- **Message**: a centred sentence in a panel, for loading, empty and "not found".
+
+## Rules for every page
+
+- Works at 390px wide without scrolling sideways, and up to about 1120px wide
+- Buttons and form fields are at least 44px high
+- Text has a contrast of at least 4.5:1, and keyboard focus is clearly visible
+
+## Screens
+
+### Home page
+
+![Home page with two dogs shown as instant photos](scrapbook/home-desktop.png)
+
+![Home page on a phone, one dog below another](scrapbook/home-phone.png)
+
+### Home page with the add form, a form error and a delete error
+
+![Add form open in a white panel, with errors shown](scrapbook/home-form-desktop.png)
+
+### Home page without dogs
+
+![Message saying there are no dogs yet](scrapbook/home-empty-desktop.png)
+
+### Dog page
+
+![Dog page with the photo on the left and details on the right](scrapbook/dog-desktop.png)
+
+![Dog page on a phone, photo above the details](scrapbook/dog-phone.png)
+
+### Editing a dog
+
+![Edit form in a white panel](scrapbook/dog-edit-desktop.png)
+
+### Dog not found
+
+![Message saying the dog was not found](scrapbook/dog-not-found-desktop.png)

@@ -1,0 +1,223 @@
+:root {
+  --pink: #ffd3cb;
+  --ink: #3a1822;
+  --accent: #a81f45;
+  --yellow: #ffe27a;
+  --border: #b98a90;
+}
+body {
+  margin: 0;
+  background: var(--pink);
+  color: var(--ink);
+  font:
+    17px/1.5 Nunito,
+    system-ui,
+    sans-serif;
+}
+section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px clamp(16px, 5vw, 48px) 48px;
+  box-sizing: border-box;
+}
+h1,
+h2,
+li strong {
+  font-family: "Baloo 2", Nunito, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+header h1 {
+  font-size: clamp(40px, 6vw, 56px);
+}
+h2 {
+  font-size: 32px;
+  margin-bottom: 18px;
+}
+.big {
+  font-size: clamp(56px, 9vw, 96px);
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--accent);
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 48px 80px;
+}
+li {
+  flex: 0 1 380px;
+  min-width: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+li strong {
+  font-size: 36px;
+  margin: 24px 0 6px;
+}
+li strong a {
+  color: var(--ink);
+}
+.photo {
+  position: relative;
+  width: 340px;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  padding: 14px 14px 10px;
+  transform: rotate(-2.5deg);
+  box-shadow: 0 10px 24px rgba(90, 20, 40, 0.18);
+}
+li:nth-child(even) .photo {
+  transform: rotate(2deg);
+}
+.photo:before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -13px;
+  left: 50%;
+  width: 110px;
+  height: 28px;
+  margin-left: -55px;
+  background: #ffeb9c;
+  box-shadow: 0 1px 3px rgba(90, 20, 40, 0.2);
+  transform: rotate(-3deg);
+}
+.frame svg {
+  display: block;
+  width: 100%;
+}
+.caption {
+  font:
+    24px/1.2 "Patrick Hand",
+    cursive;
+  text-align: center;
+  padding-top: 10px;
+}
+button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 48px;
+  border-radius: 999px;
+  padding: 10px 26px;
+  border: 2px solid var(--accent);
+  cursor: pointer;
+}
+.main {
+  background: var(--accent);
+  color: #fff;
+}
+.second {
+  background: #fff;
+  color: var(--accent);
+  margin-left: 8px;
+}
+.delete {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  padding: 0 14px;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.panel {
+  background: #fff;
+  border-radius: 28px;
+  padding: clamp(20px, 4vw, 36px);
+  margin: 0 0 44px;
+}
+.message {
+  font-size: 20px;
+  text-align: center;
+  margin: 0;
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.fields label {
+  flex: 1 1 220px;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+input,
+textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 11px 14px;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+}
+.error {
+  background: #fff;
+  color: #b00020;
+  font-weight: 700;
+  border: 2px solid #b00020;
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 0 0 16px;
+}
+.error:empty {
+  display: none;
+}
+.back {
+  margin: 0 0 32px;
+  font-weight: 700;
+}
+.dog {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px 88px;
+  padding: 0 12px;
+}
+.dog .photo {
+  width: 400px;
+}
+.dog > div:last-child {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+dl {
+  margin: 18px 0 26px;
+}
+dt {
+  font-weight: 700;
+  color: var(--accent);
+}
+dd {
+  margin: 0 0 10px;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
