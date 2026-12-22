@@ -4,55 +4,32 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pawprint</title>
-    <style>
-      body {
-        font-family: system-ui, sans-serif;
-        max-width: 40rem;
-        margin: 2rem auto;
-        padding: 0 1rem;
-      }
-      .error {
-        color: #b00020;
-      }
-      form label {
-        display: block;
-        margin-bottom: 0.75rem;
-      }
-      form input,
-      form textarea {
-        display: block;
-        width: 100%;
-        box-sizing: border-box;
-      }
-      [hidden] {
-        display: none;
-      }
-      .muted {
-        color: #666;
-      }
-    </style>
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <p><a href="/">&larr; Back to all dogs</a></p>
-    <div id="dog"><p class="muted">Loading…</p></div>
-    <button type="button" id="edit-button" hidden>Edit</button>
+    <main>
+      <p class="back"><a href="/">&larr; Back to all dogs</a></p>
+      <div id="dog" class="panel message">Loading…</div>
 
-    <form id="edit-form" hidden>
-      <h2>Edit dog</h2>
-      <label>Name <input name="name" required /></label>
-      <label>Breed <input name="breed" required /></label>
-      <label>Birth date <input name="birth_date" type="date" required /></label>
-      <label>Description <textarea name="description" rows="3"></textarea></label>
-      <p id="form-error" class="error" role="alert"></p>
-      <button type="submit">Save</button>
-      <button type="button" id="cancel-button">Cancel</button>
-    </form>
+      <form id="edit-form" class="panel" hidden>
+        <h2>Edit dog</h2>
+        <div class="fields">
+          <label>Name <input name="name" required /></label>
+          <label>Breed <input name="breed" required /></label>
+          <label>Birth date <input name="birth_date" type="date" required /></label>
+        </div>
+        <label>Description <textarea name="description" rows="3"></textarea></label>
+        <p id="form-error" class="error" role="alert"></p>
+        <button type="submit" class="main">Save</button>
+        <button type="button" id="cancel-button" class="second">Cancel</button>
+      </form>
+    </main>
 
     <script type="module">
       import { birthDateWithAge } from "/age.js";
+      import { instantPhoto } from "/instant-photo.js";
 
       const box = document.getElementById("dog");
-      const editButton = document.getElementById("edit-button");
       const form = document.getElementById("edit-form");
       const formError = document.getElementById("form-error");
       const dogUrl = "/api/dogs/" + encodeURIComponent(location.pathname.split("/").pop());
@@ -60,16 +37,16 @@
       // The dog as last saved. The page and the edit form are both filled in from it.
       let dog;
 
-      // Switches between the dog's details (with the Edit button) and the edit form.
+      // Switches between the dog's details and the edit form.
       function setEditing(editing) {
         box.hidden = editing;
-        editButton.hidden = editing;
         form.hidden = !editing;
       }
 
       function showDetails() {
         document.title = dog.name + " – Pawprint";
         const heading = document.createElement("h1");
+        heading.className = "big";
         heading.textContent = dog.name;
         const list = document.createElement("dl");
         const fields = [
@@ -84,18 +61,27 @@
           detail.textContent = value ?? "—";
           list.append(term, detail);
         }
-        box.replaceChildren(heading, list);
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "main";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", openForm);
+        const details = document.createElement("div");
+        details.className = "details";
+        details.append(heading, list, editButton);
+        box.className = "dog";
+        box.replaceChildren(instantPhoto(dog.name), details);
         setEditing(false);
       }
 
-      editButton.addEventListener("click", () => {
+      function openForm() {
         formError.textContent = "";
         for (const field of ["name", "breed", "birth_date", "description"]) {
           form.elements[field].value = dog[field] ?? "";
         }
         setEditing(true);
         form.elements.name.focus();
-      });
+      }
 
       document.getElementById("cancel-button").addEventListener("click", () => setEditing(false));
 
@@ -133,6 +119,7 @@
           dog = await response.json();
           showDetails();
         } catch (error) {
+          box.className = "error message";
           box.textContent = "Could not load the dog.";
           console.error(error);
         }
