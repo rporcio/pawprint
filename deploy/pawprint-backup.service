@@ -1,0 +1,18 @@
+# Makes one copy of the database; pawprint-backup.timer runs it every day.
+[Unit]
+Description=Back up the Pawprint database
+
+[Service]
+Type=oneshot
+User=pawprint
+WorkingDirectory=/opt/pawprint
+Environment=DATABASE_PATH=/var/lib/pawprint/pawprint.db BACKUP_DIR=/var/lib/pawprint/backups
+ExecStart=/usr/bin/node --import tsx src/server/run-backup.ts
+
+StateDirectory=pawprint
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true

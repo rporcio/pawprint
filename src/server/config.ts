@@ -7,3 +7,7 @@ export const databasePath =
   process.env.DATABASE_PATH ?? path.join(import.meta.dirname, "..", "..", "data", "pawprint.db");
 
 export const port = Number(process.env.PORT ?? 3000);
+
+// Where `npm run backup` puts its copies of the database.
+export const backupDir =
+  process.env.BACKUP_DIR ?? path.join(import.meta.dirname, "..", "..", "data", "backups");

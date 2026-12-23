@@ -13,7 +13,12 @@ export default defineConfig({
       // Startup-only files: they open the real database file, start the server
       // or read settings. Tests build the app themselves with an in-memory
       // database, so these never run in tests and would only drag the number down.
-      exclude: ["src/server/index.ts", "src/server/seed.ts", "src/server/config.ts"],
+      exclude: [
+        "src/server/index.ts",
+        "src/server/seed.ts",
+        "src/server/run-backup.ts",
+        "src/server/config.ts",
+      ],
       reporter: ["text", "html"],
       // The test run fails if any measure drops below 95%.
       thresholds: {
