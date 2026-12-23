@@ -54,12 +54,14 @@ function isEmailAllowed(settings: Settings, email: string): boolean {
   return settings.allowedEmails.includes(cleanEmail(email));
 }
 
-// Whether a request comes from someone who is signed in and still on the list.
-export async function isSignedIn(
+// The id of the person a request comes from, or undefined if they aren't signed
+// in or are no longer on the list.
+export async function signedInUserId(
   auth: Auth,
   settings: Settings,
   headers: IncomingHttpHeaders,
-): Promise<boolean> {
+): Promise<string | undefined> {
   const session = await auth.api.getSession({ headers: fromNodeHeaders(headers) });
-  return session !== null && isEmailAllowed(settings, session.user.email);
+  if (session === null || !isEmailAllowed(settings, session.user.email)) return undefined;
+  return session.user.id;
 }

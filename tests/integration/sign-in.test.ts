@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DatabaseSync } from "node:sqlite";
-import { listDogs, openDatabase } from "../../src/server/db";
+import { addDog, listDogs, openDatabase } from "../../src/server/db";
+import { findOrAddPerson } from "../../src/server/seed-dogs";
 import type { Settings } from "../../src/server/settings";
 import { sam, startTestApp } from "./test-app";
 
@@ -9,11 +10,6 @@ let app: Awaited<ReturnType<typeof startTestApp>>;
 
 beforeEach(async () => {
   db = openDatabase(":memory:");
-  db.prepare("INSERT INTO dogs (name, breed, birth_date) VALUES (?, ?, ?)").run(
-    "Testy",
-    "Poodle",
-    "2020-01-01",
-  );
   app = await startTestApp(db);
 });
 
@@ -226,6 +222,18 @@ describe("signing out", () => {
 });
 
 describe("without signing in", () => {
+  let owner: string;
+
+  beforeEach(() => {
+    owner = findOrAddPerson(db, sam);
+    addDog(db, owner, {
+      name: "Testy",
+      breed: "Poodle",
+      birth_date: "2020-01-01",
+      description: null,
+    });
+  });
+
   it.each([
     ["GET", "/api/dogs"],
     ["GET", "/api/dogs/1"],
@@ -242,7 +250,7 @@ describe("without signing in", () => {
     });
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: "Sign in first", code: "sign_in_required" });
-    expect(listDogs(db).map((d) => d.name)).toEqual(["Testy"]);
+    expect(listDogs(db, owner).map((d) => d.name)).toEqual(["Testy"]);
   });
 
   it.each(["/", "/index.html", "/dog.html", "/dogs/1", "/dogs/99", "/anything"])(

@@ -46,7 +46,8 @@ Public learning project, so never commit secrets or real personal data.
 Requires Node.js 22.13 or newer (uses the built-in `node:sqlite`).
 
 - Install: `npm install`
-- Seed fake data: `npm run seed` (replaces all dogs in `data/pawprint.db`)
+- Seed fake data: `npm run seed` (replaces all dogs in `data/pawprint.db`). They
+  belong to a fake person; `npm run seed -- <email>` gives them to that email
 - Dev server: `npm run dev` (http://localhost:3000, restarts on file changes)
 - Test (unit and integration): `npm test`
 - UI tests in a real browser: `npm run test:e2e` (first time only:

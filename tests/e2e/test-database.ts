@@ -16,6 +16,6 @@ export const testSignIn: Settings = {
   url: "http://127.0.0.1:3100",
   online: false,
   secret: "a-made-up-secret-that-only-the-tests-use",
-  allowedEmails: ["sam@example.com"],
+  allowedEmails: ["sam@example.com", "alex@example.com"],
   emailFrom: "",
 };

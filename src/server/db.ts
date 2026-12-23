@@ -55,10 +55,21 @@ function runMigrations(db: DatabaseSync): void {
   }
 }
 
-export function listDogs(db: DatabaseSync): Dog[] {
+// Dogs from before dogs had owners go to the given person. Every newer dog has an
+// owner, so this does something only the first time.
+export function claimDogsWithoutOwner(db: DatabaseSync, ownerId: string): void {
+  db.prepare("UPDATE dogs SET owner_id = ? WHERE owner_id IS NULL").run(ownerId);
+}
+
+// Everything below works only on the dogs of the given owner. Someone else's dog
+// is treated exactly like a dog that doesn't exist.
+
+export function listDogs(db: DatabaseSync, ownerId: string): Dog[] {
   const rows = db
-    .prepare("SELECT id, name, breed, birth_date, description, photo_path FROM dogs ORDER BY id")
-    .all();
+    .prepare(
+      "SELECT id, name, breed, birth_date, description, photo_path FROM dogs WHERE owner_id = ? ORDER BY id",
+    )
+    .all(ownerId);
   // SQLite returns generic rows; we know their shape from the query above.
   return rows as unknown as Dog[];
 }
@@ -70,35 +81,41 @@ export type NewDog = {
   description: string | null;
 };
 
-export function addDog(db: DatabaseSync, dog: NewDog): Dog {
+export function addDog(db: DatabaseSync, ownerId: string, dog: NewDog): Dog {
   const result = db
-    .prepare("INSERT INTO dogs (name, breed, birth_date, description) VALUES (?, ?, ?, ?)")
-    .run(dog.name, dog.breed, dog.birth_date, dog.description);
-  const row = db
-    .prepare("SELECT id, name, breed, birth_date, description, photo_path FROM dogs WHERE id = ?")
-    .get(Number(result.lastInsertRowid));
-  return row as unknown as Dog;
+    .prepare(
+      "INSERT INTO dogs (owner_id, name, breed, birth_date, description) VALUES (?, ?, ?, ?, ?)",
+    )
+    .run(ownerId, dog.name, dog.breed, dog.birth_date, dog.description);
+  return getDog(db, ownerId, Number(result.lastInsertRowid)) as Dog;
 }
 
-// Replaces a dog's details; its id and photo stay the same. Returns the updated
-// dog, or undefined if no dog with that id exists.
-export function updateDog(db: DatabaseSync, id: number, dog: NewDog): Dog | undefined {
+// Replaces a dog's details; its id, owner and photo stay the same. Returns the
+// updated dog, or undefined if this owner has no dog with that id.
+export function updateDog(
+  db: DatabaseSync,
+  ownerId: string,
+  id: number,
+  dog: NewDog,
+): Dog | undefined {
   db.prepare(
-    "UPDATE dogs SET name = ?, breed = ?, birth_date = ?, description = ? WHERE id = ?",
-  ).run(dog.name, dog.breed, dog.birth_date, dog.description, id);
-  return getDog(db, id);
+    "UPDATE dogs SET name = ?, breed = ?, birth_date = ?, description = ? WHERE id = ? AND owner_id = ?",
+  ).run(dog.name, dog.breed, dog.birth_date, dog.description, id, ownerId);
+  return getDog(db, ownerId, id);
 }
 
-// Removes a dog. Returns false if no dog with that id exists.
-export function deleteDog(db: DatabaseSync, id: number): boolean {
-  const result = db.prepare("DELETE FROM dogs WHERE id = ?").run(id);
+// Removes a dog. Returns false if this owner has no dog with that id.
+export function deleteDog(db: DatabaseSync, ownerId: string, id: number): boolean {
+  const result = db.prepare("DELETE FROM dogs WHERE id = ? AND owner_id = ?").run(id, ownerId);
   return Number(result.changes) > 0;
 }
 
-// Looks up one dog. Returns undefined if no dog with that id exists.
-export function getDog(db: DatabaseSync, id: number): Dog | undefined {
+// Looks up one dog. Returns undefined if this owner has no dog with that id.
+export function getDog(db: DatabaseSync, ownerId: string, id: number): Dog | undefined {
   const row = db
-    .prepare("SELECT id, name, breed, birth_date, description, photo_path FROM dogs WHERE id = ?")
-    .get(id);
+    .prepare(
+      "SELECT id, name, breed, birth_date, description, photo_path FROM dogs WHERE id = ? AND owner_id = ?",
+    )
+    .get(id, ownerId);
   return row as unknown as Dog | undefined;
 }

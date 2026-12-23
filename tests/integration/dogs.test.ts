@@ -1,7 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Server } from "node:http";
 import { openDatabase } from "../../src/server/db";
-import { startSignedIn } from "./test-app";
+import { findOrAddPerson } from "../../src/server/seed-dogs";
+import { sam, startSignedIn } from "./test-app";
 
 type Fetch = Awaited<ReturnType<typeof startSignedIn>>["fetch"];
 
@@ -14,8 +15,8 @@ describe("GET /api/dogs", () => {
     // A fresh in-memory database, so the test never touches the real data file.
     const db = openDatabase(":memory:");
     db.prepare(
-      "INSERT INTO dogs (name, breed, birth_date, description, photo_path) VALUES (?, ?, ?, ?, ?)",
-    ).run("Testy", "Poodle", "2020-01-01", "A test dog.", null);
+      "INSERT INTO dogs (owner_id, name, breed, birth_date, description, photo_path) VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(findOrAddPerson(db, sam), "Testy", "Poodle", "2020-01-01", "A test dog.", null);
 
     ({ server, baseUrl, fetch } = await startSignedIn(db));
   });
@@ -161,8 +162,15 @@ describe("PUT /api/dogs/:id", () => {
   beforeEach(async () => {
     const db = openDatabase(":memory:");
     db.prepare(
-      "INSERT INTO dogs (name, breed, birth_date, description, photo_path) VALUES (?, ?, ?, ?, ?)",
-    ).run(testy.name, testy.breed, testy.birth_date, testy.description, testy.photo_path);
+      "INSERT INTO dogs (owner_id, name, breed, birth_date, description, photo_path) VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(
+      findOrAddPerson(db, sam),
+      testy.name,
+      testy.breed,
+      testy.birth_date,
+      testy.description,
+      testy.photo_path,
+    );
     ({ server, baseUrl, fetch } = await startSignedIn(db));
   });
 
@@ -237,9 +245,12 @@ describe("DELETE /api/dogs/:id", () => {
 
   beforeAll(async () => {
     const db = openDatabase(":memory:");
-    const insert = db.prepare("INSERT INTO dogs (name, breed, birth_date) VALUES (?, ?, ?)");
-    insert.run("Doomed", "Pug", "2020-01-01");
-    insert.run("Keeper", "Beagle", "2021-01-01");
+    const owner = findOrAddPerson(db, sam);
+    const insert = db.prepare(
+      "INSERT INTO dogs (owner_id, name, breed, birth_date) VALUES (?, ?, ?, ?)",
+    );
+    insert.run(owner, "Doomed", "Pug", "2020-01-01");
+    insert.run(owner, "Keeper", "Beagle", "2021-01-01");
     ({ server, baseUrl, fetch } = await startSignedIn(db));
   });
 
@@ -274,12 +285,9 @@ describe("dog page", () => {
 
   beforeAll(async () => {
     const db = openDatabase(":memory:");
-    db.prepare("INSERT INTO dogs (name, breed, birth_date, description) VALUES (?, ?, ?, ?)").run(
-      "Testy",
-      "Poodle",
-      "2020-01-01",
-      "A test dog.",
-    );
+    db.prepare(
+      "INSERT INTO dogs (owner_id, name, breed, birth_date, description) VALUES (?, ?, ?, ?, ?)",
+    ).run(findOrAddPerson(db, sam), "Testy", "Poodle", "2020-01-01", "A test dog.");
     ({ server, baseUrl, fetch } = await startSignedIn(db));
   });
 

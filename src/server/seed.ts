@@ -1,30 +1,11 @@
 import { databasePath } from "./config";
 import { openDatabase } from "./db";
+import { fakePerson, seedDogs } from "./seed-dogs";
 
-// Fake data only. Running the seed again replaces these dogs rather than duplicating them.
-const fakeDogs = [
-  {
-    name: "Biscuit",
-    breed: "Beagle",
-    birth_date: "2019-04-12",
-    description: "Loves long walks and stealing socks.",
-  },
-  {
-    name: "Pepper",
-    breed: "Border Collie",
-    birth_date: "2021-09-30",
-    description: "Herds anything that moves, including the vacuum cleaner.",
-  },
-];
+// `npm run seed` gives the fake dogs to a fake person;
+// `npm run seed -- you@example.com` gives them to that email.
+const email = process.argv[2] ?? fakePerson;
 
-const db = openDatabase(databasePath);
+seedDogs(openDatabase(databasePath), email);
 
-db.exec("DELETE FROM dogs");
-const insert = db.prepare(
-  "INSERT INTO dogs (name, breed, birth_date, description, photo_path) VALUES (?, ?, ?, ?, NULL)",
-);
-for (const dog of fakeDogs) {
-  insert.run(dog.name, dog.breed, dog.birth_date, dog.description);
-}
-
-console.log(`Seeded ${fakeDogs.length} dogs into ${databasePath}`);
+console.log(`Replaced all dogs in ${databasePath} with fake ones that belong to ${email}`);

@@ -3,7 +3,16 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { addDog, listDogs, openDatabase } from "../../src/server/db";
+import { addDog, claimDogsWithoutOwner, listDogs, openDatabase } from "../../src/server/db";
+import { findOrAddPerson } from "../../src/server/seed-dogs";
+
+// Gives the dogs in an old database to a person, as the first visit does, so they
+// can be listed. Returns that person's id.
+function claimForSam(db: DatabaseSync): string {
+  const samId = findOrAddPerson(db, "sam@example.com");
+  claimDogsWithoutOwner(db, samId);
+  return samId;
+}
 
 const migrationsDir = path.join(import.meta.dirname, "..", "..", "migrations");
 
@@ -77,12 +86,14 @@ describe("002: breed and birth date are required in the database", () => {
       birth_date: true,
       description: false,
       photo_path: false,
+      owner_id: false, // may be empty only for older dogs; see 004 below
     });
     const applied = db.prepare("SELECT name FROM schema_migrations ORDER BY name").all();
     expect(applied.map((row) => row.name)).toEqual([
       "001_create_dogs.sql",
       "002_require_breed_and_birth_date.sql",
       "003_create_sign_in_tables.sql",
+      "004_dogs_belong_to_a_person.sql",
     ]);
   });
 
@@ -106,7 +117,7 @@ describe("002: breed and birth date are required in the database", () => {
     createOldDatabase([rex, bella]);
 
     const db = openDatabase(file);
-    expect(listDogs(db)).toEqual([rex, bella]);
+    expect(listDogs(db, claimForSam(db))).toEqual([rex, bella]);
     db.close();
   });
 
@@ -121,7 +132,7 @@ describe("002: breed and birth date are required in the database", () => {
     old.close();
 
     const db = openDatabase(file);
-    const added = addDog(db, {
+    const added = addDog(db, claimForSam(db), {
       name: "Max",
       breed: "Boxer",
       birth_date: "2023-03-03",
@@ -184,25 +195,48 @@ describe("002: breed and birth date are required in the database", () => {
     old.close();
 
     const db = openDatabase(file);
-    expect(listDogs(db)).toMatchObject([{ id: 7, name: "Luna", breed: "Husky" }]);
+    expect(listDogs(db, claimForSam(db))).toMatchObject([{ id: 7, name: "Luna", breed: "Husky" }]);
     db.close();
   });
 });
 
 describe("the dogs table refuses a dog without a breed or birth date", () => {
   const db = openDatabase(":memory:");
-  const insert = db.prepare("INSERT INTO dogs (name, breed, birth_date) VALUES (?, ?, ?)");
+  const samId = findOrAddPerson(db, "sam@example.com");
+  const insert = db.prepare(
+    "INSERT INTO dogs (owner_id, name, breed, birth_date) VALUES (?, ?, ?, ?)",
+  );
 
   it.each([null, "", "   "])("refuses breed %j", (breed) => {
-    expect(() => insert.run("Rex", breed, "2022-02-02")).toThrow(/constraint failed/);
+    expect(() => insert.run(samId, "Rex", breed, "2022-02-02")).toThrow(/constraint failed/);
   });
 
   it.each([null, "", "   "])("refuses birth date %j", (birthDate) => {
-    expect(() => insert.run("Rex", "Pug", birthDate)).toThrow(/constraint failed/);
+    expect(() => insert.run(samId, "Rex", "Pug", birthDate)).toThrow(/constraint failed/);
   });
 
   it("still accepts a complete dog", () => {
-    expect(() => insert.run("Rex", "Pug", "2022-02-02")).not.toThrow();
-    expect(listDogs(db)).toHaveLength(1);
+    expect(() => insert.run(samId, "Rex", "Pug", "2022-02-02")).not.toThrow();
+    expect(listDogs(db, samId)).toHaveLength(1);
+  });
+});
+
+describe("004: every dog has an owner", () => {
+  const db = openDatabase(":memory:");
+  const samId = findOrAddPerson(db, "sam@example.com");
+  const insert = db.prepare(
+    "INSERT INTO dogs (owner_id, name, breed, birth_date) VALUES (?, 'Rex', 'Pug', '2022-02-02')",
+  );
+
+  it("refuses a new dog without an owner, or with one who doesn't exist", () => {
+    expect(() => insert.run(null)).toThrow("A dog must have an owner");
+    expect(() => insert.run("nobody")).toThrow(/constraint failed/);
+  });
+
+  it("refuses to delete a person who still has dogs", () => {
+    insert.run(samId);
+    expect(() => db.prepare('DELETE FROM "user" WHERE id = ?').run(samId)).toThrow(
+      /constraint failed/,
+    );
   });
 });

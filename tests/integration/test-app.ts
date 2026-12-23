@@ -6,6 +6,7 @@ import type { Email } from "../../src/server/email";
 import type { Settings } from "../../src/server/settings";
 
 export const sam = "sam@example.com";
+export const alex = "alex@example.com";
 
 // Starts the app for a test. Emails aren't sent but collected in `emails`.
 export async function startTestApp(db: DatabaseSync, changes: Partial<Settings> = {}) {
