@@ -68,7 +68,7 @@ describe("POST /api/dogs", () => {
     expect((await post({ breed: "Pug" })).status).toBe(400);
     const blank = await post({ name: "   " });
     expect(blank.status).toBe(400);
-    expect(await blank.json()).toEqual({ error: "Name is required" });
+    expect(await blank.json()).toEqual({ error: "Name is required", code: "name_required" });
     expect(await list()).toEqual([]);
   });
 
@@ -76,7 +76,7 @@ describe("POST /api/dogs", () => {
     for (const breed of [undefined, "", "   "]) {
       const response = await post({ name: "Rex", breed, birth_date: "2022-02-02" });
       expect(response.status).toBe(400);
-      expect(await response.json()).toEqual({ error: "Breed is required" });
+      expect(await response.json()).toEqual({ error: "Breed is required", code: "breed_required" });
     }
     expect(await list()).toEqual([]);
   });
@@ -85,7 +85,10 @@ describe("POST /api/dogs", () => {
     for (const birth_date of [undefined, "", "   "]) {
       const response = await post({ name: "Rex", breed: "Pug", birth_date });
       expect(response.status).toBe(400);
-      expect(await response.json()).toEqual({ error: "Birth date is required" });
+      expect(await response.json()).toEqual({
+        error: "Birth date is required",
+        code: "birth_date_required",
+      });
     }
     expect(await list()).toEqual([]);
   });
@@ -93,21 +96,30 @@ describe("POST /api/dogs", () => {
   it("rejects a malformed birth date", async () => {
     const response = await post({ name: "Rex", breed: "Pug", birth_date: "yesterday" });
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "Birth date must look like 2020-05-17" });
+    expect(await response.json()).toEqual({
+      error: "Birth date must look like 2020-05-17",
+      code: "birth_date_format",
+    });
     expect(await list()).toEqual([]);
   });
 
   it("rejects a birth date that doesn't exist and saves nothing", async () => {
     const response = await post({ name: "Rex", breed: "Pug", birth_date: "2022-02-31" });
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "Birth date must be a real date" });
+    expect(await response.json()).toEqual({
+      error: "Birth date must be a real date",
+      code: "birth_date_not_real",
+    });
     expect(await list()).toEqual([]);
   });
 
   it("rejects a birth date in the future and saves nothing", async () => {
     const response = await post({ name: "Rex", breed: "Pug", birth_date: "2999-01-01" });
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "Birth date can't be in the future" });
+    expect(await response.json()).toEqual({
+      error: "Birth date can't be in the future",
+      code: "birth_date_in_future",
+    });
     expect(await list()).toEqual([]);
   });
 
@@ -188,22 +200,22 @@ describe("PUT /api/dogs/:id", () => {
 
   const notText = "Breed, birth date and description must be text";
   it.each([
-    [{ name: undefined }, "Name is required"],
-    [{ name: "   " }, "Name is required"],
-    [{ breed: undefined }, "Breed is required"],
-    [{ breed: "   " }, "Breed is required"],
-    [{ birth_date: undefined }, "Birth date is required"],
-    [{ birth_date: "   " }, "Birth date is required"],
-    [{ birth_date: "yesterday" }, "Birth date must look like 2020-05-17"],
-    [{ birth_date: "2022-02-31" }, "Birth date must be a real date"],
-    [{ birth_date: "2999-01-01" }, "Birth date can't be in the future"],
-    [{ breed: 5 }, notText],
-    [{ birth_date: 20220202 }, notText],
-    [{ description: ["a"] }, notText],
-  ])("rejects %j and changes nothing", async (broken, error) => {
+    [{ name: undefined }, "Name is required", "name_required"],
+    [{ name: "   " }, "Name is required", "name_required"],
+    [{ breed: undefined }, "Breed is required", "breed_required"],
+    [{ breed: "   " }, "Breed is required", "breed_required"],
+    [{ birth_date: undefined }, "Birth date is required", "birth_date_required"],
+    [{ birth_date: "   " }, "Birth date is required", "birth_date_required"],
+    [{ birth_date: "yesterday" }, "Birth date must look like 2020-05-17", "birth_date_format"],
+    [{ birth_date: "2022-02-31" }, "Birth date must be a real date", "birth_date_not_real"],
+    [{ birth_date: "2999-01-01" }, "Birth date can't be in the future", "birth_date_in_future"],
+    [{ breed: 5 }, notText, "details_not_text"],
+    [{ birth_date: 20220202 }, notText, "details_not_text"],
+    [{ description: ["a"] }, notText, "details_not_text"],
+  ])("rejects %j and changes nothing", async (broken, error, code) => {
     const response = await put("1", { ...valid, ...broken });
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error });
+    expect(await response.json()).toEqual({ error, code });
     expect(await list()).toEqual([testy]);
   });
 
@@ -212,7 +224,7 @@ describe("PUT /api/dogs/:id", () => {
       for (const body of [valid, {}]) {
         const response = await put(id, body);
         expect(response.status).toBe(404);
-        expect(await response.json()).toEqual({ error: "Dog not found" });
+        expect(await response.json()).toEqual({ error: "Dog not found", code: "dog_not_found" });
       }
     }
     expect(await list()).toEqual([testy]);
@@ -247,7 +259,7 @@ describe("DELETE /api/dogs/:id", () => {
 
     const again = await fetch(`${baseUrl}/api/dogs/1`, { method: "DELETE" });
     expect(again.status).toBe(404);
-    expect(await again.json()).toEqual({ error: "Dog not found" });
+    expect(await again.json()).toEqual({ error: "Dog not found", code: "dog_not_found" });
   });
 
   it("returns 404 for a non-numeric id", async () => {
@@ -283,7 +295,9 @@ describe("dog page", () => {
   });
 
   it("GET /api/dogs/:id returns 404 for a missing or invalid id", async () => {
-    expect((await fetch(`${baseUrl}/api/dogs/99`)).status).toBe(404);
+    const missing = await fetch(`${baseUrl}/api/dogs/99`);
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toEqual({ error: "Dog not found", code: "dog_not_found" });
     expect((await fetch(`${baseUrl}/api/dogs/abc`)).status).toBe(404);
   });
 
@@ -296,7 +310,8 @@ describe("dog page", () => {
   it("serves the page with a 404 status for a dog that doesn't exist", async () => {
     const response = await fetch(`${baseUrl}/dogs/99`);
     expect(response.status).toBe(404);
-    expect(await response.text()).toContain("Dog not found");
+    // The page itself says "Dog not found"; tests/e2e/ checks that in a browser.
+    expect(await response.text()).toContain("Back to all dogs");
   });
 });
 

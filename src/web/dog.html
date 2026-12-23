@@ -8,26 +8,46 @@
   </head>
   <body>
     <main>
-      <p class="back"><a href="/">&larr; Back to all dogs</a></p>
-      <div id="dog" class="panel message">Loading…</div>
+      <div class="top">
+        <p class="back"><a href="/" data-text="back">&larr; Back to all dogs</a></p>
+        <div class="languages" role="group"></div>
+      </div>
+      <div id="dog" class="panel message" data-text="loading">Loading…</div>
 
       <form id="edit-form" class="panel" hidden>
-        <h2>Edit dog</h2>
+        <h2 data-text="edit_dog">Edit dog</h2>
         <div class="fields">
-          <label>Name <input name="name" required /></label>
-          <label>Breed <input name="breed" required /></label>
-          <label>Birth date <input name="birth_date" type="date" required /></label>
+          <label><span data-text="name">Name</span> <input name="name" required /></label>
+          <label><span data-text="breed">Breed</span> <input name="breed" required /></label>
+          <label
+            ><span data-text="birth_date">Birth date</span>
+            <input name="birth_date" type="date" required
+          /></label>
         </div>
-        <label>Description <textarea name="description" rows="3"></textarea></label>
+        <label
+          ><span data-text="description">Description</span>
+          <textarea name="description" rows="3"></textarea>
+        </label>
         <p id="form-error" class="error" role="alert"></p>
-        <button type="submit" class="main">Save</button>
-        <button type="button" id="cancel-button" class="second">Cancel</button>
+        <button type="submit" class="main" data-text="save">Save</button>
+        <button type="button" id="cancel-button" class="second" data-text="cancel">Cancel</button>
       </form>
     </main>
 
     <script type="module">
       import { birthDateWithAge } from "/age.js";
       import { instantPhoto } from "/instant-photo.js";
+      import {
+        clearText,
+        currentLanguage,
+        keepTranslated,
+        setServerError,
+        setText,
+        startLanguage,
+        text,
+      } from "/language.js";
+
+      startLanguage();
 
       const box = document.getElementById("dog");
       const form = document.getElementById("edit-form");
@@ -50,32 +70,35 @@
         heading.textContent = dog.name;
         const list = document.createElement("dl");
         const fields = [
-          ["Breed", dog.breed],
-          ["Birth date", birthDateWithAge(dog.birth_date, new Date())],
-          ["Description", dog.description],
+          ["breed", () => dog.breed],
+          ["birth_date", () => birthDateWithAge(dog.birth_date, new Date(), currentLanguage())],
+          ["description", () => dog.description],
         ];
         for (const [label, value] of fields) {
           const term = document.createElement("dt");
-          term.textContent = label;
+          setText(term, label);
           const detail = document.createElement("dd");
-          detail.textContent = value ?? "—";
+          keepTranslated(detail, () => {
+            detail.textContent = value() ?? "—";
+          });
           list.append(term, detail);
         }
         const editButton = document.createElement("button");
         editButton.type = "button";
         editButton.className = "main";
-        editButton.textContent = "Edit";
+        setText(editButton, "edit");
         editButton.addEventListener("click", openForm);
         const details = document.createElement("div");
         details.className = "details";
         details.append(heading, list, editButton);
+        clearText(box); // "Loading…" must not come back when the language changes
         box.className = "dog";
         box.replaceChildren(instantPhoto(dog.name), details);
         setEditing(false);
       }
 
       function openForm() {
-        formError.textContent = "";
+        clearText(formError);
         for (const field of ["name", "breed", "birth_date", "description"]) {
           form.elements[field].value = dog[field] ?? "";
         }
@@ -87,7 +110,7 @@
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        formError.textContent = "";
+        clearText(formError);
         try {
           const response = await fetch(dogUrl, {
             method: "PUT",
@@ -96,13 +119,13 @@
           });
           if (!response.ok) {
             const body = await response.json().catch(() => ({}));
-            formError.textContent = body.error ?? "Could not save the dog.";
+            setServerError(formError, body, "could_not_save");
             return;
           }
           dog = await response.json();
           showDetails();
         } catch (error) {
-          formError.textContent = "Could not save the dog.";
+          setText(formError, "could_not_save");
           console.error(error);
         }
       });
@@ -111,8 +134,11 @@
         try {
           const response = await fetch(dogUrl);
           if (response.status === 404) {
-            box.textContent = "Dog not found";
-            document.title = "Dog not found – Pawprint";
+            setText(box, "dog_not_found");
+            const title = document.querySelector("title");
+            keepTranslated(title, () => {
+              document.title = text("dog_not_found") + " – Pawprint";
+            });
             return;
           }
           if (!response.ok) throw new Error("Server said " + response.status);
@@ -120,7 +146,7 @@
           showDetails();
         } catch (error) {
           box.className = "error message";
-          box.textContent = "Could not load the dog.";
+          setText(box, "could_not_load_dog");
           console.error(error);
         }
       }

@@ -41,6 +41,8 @@ own copies, so it loads nothing from other websites.
 - **Form**: labels above the fields; short fields side by side when there is room.
 - **Error**: red bold text in a red outline, on white.
 - **Message**: a centred sentence in a panel, for loading, empty and "not found".
+- **Language switcher**: a white pill with EN and HU, the current one filled. Every
+  page has it at the top right; on a phone, the home page puts it above the title.
 
 ## Rules for every page
 
@@ -77,3 +79,16 @@ own copies, so it loads nothing from other websites.
 ### Dog not found
 
 ![Message saying the dog was not found](scrapbook/dog-not-found-desktop.png)
+
+### Language switcher
+
+Every page has the switcher. The images above were made before it was added, so
+they don't show it.
+
+![Home page in Hungarian, with the switcher next to the add button](scrapbook/home-hungarian-desktop.png)
+
+![Home page in Hungarian on a phone, with the switcher above the title](scrapbook/home-hungarian-phone.png)
+
+![Dog page in Hungarian, with the switcher at the right of the first row](scrapbook/dog-hungarian-desktop.png)
+
+![Dog page in Hungarian on a phone](scrapbook/dog-hungarian-phone.png)

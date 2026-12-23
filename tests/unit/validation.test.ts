@@ -32,19 +32,25 @@ describe("validateNewDog", () => {
 
   it("requires a name: missing, blank or not text", () => {
     for (const name of [undefined, "", "   ", 42, null]) {
-      expect(validateNewDog({ ...valid, name })).toEqual({ error: "Name is required" });
+      expect(validateNewDog({ ...valid, name })).toEqual({
+        error: "Name is required",
+        code: "name_required",
+      });
     }
   });
 
   it("requires a body at all", () => {
     for (const body of [undefined, null, "Rex", 42]) {
-      expect(validateNewDog(body)).toEqual({ error: "Name is required" });
+      expect(validateNewDog(body)).toEqual({ error: "Name is required", code: "name_required" });
     }
   });
 
   it("requires a breed: missing, null or blank", () => {
     for (const breed of [undefined, null, "", "   "]) {
-      expect(validateNewDog({ ...valid, breed })).toEqual({ error: "Breed is required" });
+      expect(validateNewDog({ ...valid, breed })).toEqual({
+        error: "Breed is required",
+        code: "breed_required",
+      });
     }
   });
 
@@ -52,12 +58,16 @@ describe("validateNewDog", () => {
     for (const birth_date of [undefined, null, "", "   "]) {
       expect(validateNewDog({ ...valid, birth_date })).toEqual({
         error: "Birth date is required",
+        code: "birth_date_required",
       });
     }
   });
 
   it("rejects breed, birth date or description that isn't text", () => {
-    const error = { error: "Breed, birth date and description must be text" };
+    const error = {
+      error: "Breed, birth date and description must be text",
+      code: "details_not_text",
+    };
     expect(validateNewDog({ ...valid, breed: 5 })).toEqual(error);
     expect(validateNewDog({ ...valid, birth_date: 20220202 })).toEqual(error);
     expect(validateNewDog({ ...valid, description: ["a"] })).toEqual(error);
@@ -67,6 +77,7 @@ describe("validateNewDog", () => {
     for (const birth_date of ["yesterday", "2022-2-2", "02-02-2022", "2022-02-02T00:00"]) {
       expect(validateNewDog({ ...valid, birth_date })).toEqual({
         error: "Birth date must look like 2020-05-17",
+        code: "birth_date_format",
       });
     }
   });
@@ -83,6 +94,7 @@ describe("validateNewDog", () => {
   ])("rejects %s, which isn't a real date: %s", (birth_date) => {
     expect(validateNewDog({ ...valid, birth_date })).toEqual({
       error: "Birth date must be a real date",
+      code: "birth_date_not_real",
     });
   });
 
@@ -102,7 +114,10 @@ describe("validateNewDog", () => {
       expect(check("2024-03-04")).toEqual(accepted("2024-03-04"));
       expect(check("2024-03-05")).toEqual(accepted("2024-03-05"));
       for (const future of ["2024-03-06", "2024-10-01", "2025-01-01"]) {
-        expect(check(future)).toEqual({ error: "Birth date can't be in the future" });
+        expect(check(future)).toEqual({
+          error: "Birth date can't be in the future",
+          code: "birth_date_in_future",
+        });
       }
     }
   });

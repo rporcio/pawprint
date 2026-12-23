@@ -48,3 +48,22 @@ describe("birthDateWithAge", () => {
     expect(birthDateWithAge("2025-01-01", on("2024-06-15"))).toBe("2025-01-01");
   });
 });
+
+describe("in Hungarian", () => {
+  it.each([
+    ["years and months", "2020-03-10", "2024-06-15", "4 év, 3 hónap"],
+    ["one year, one month", "2023-05-15", "2024-06-15", "1 év, 1 hónap"],
+    ["years only", "2020-06-15", "2024-06-15", "4 év"],
+    ["months only", "2024-01-15", "2024-06-15", "5 hónap"],
+    ["born today", "2024-06-15", "2024-06-15", "kevesebb mint egy hónap"],
+    ["in the future", "2025-01-01", "2024-06-15", ""],
+  ])("%s", (_what, birthDate, today, expected) => {
+    expect(ageText(birthDate, on(today), "hu")).toBe(expected);
+  });
+
+  it("puts the age after the birth date", () => {
+    expect(birthDateWithAge("2020-03-10", on("2024-06-15"), "hu")).toBe(
+      "2020-03-10 (4 év, 3 hónap)",
+    );
+  });
+});

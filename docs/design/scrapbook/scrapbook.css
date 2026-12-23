@@ -221,3 +221,61 @@ dd {
   font-size: 19px;
   overflow-wrap: anywhere;
 }
+
+/* The language switcher: one pill, with the current language filled in. */
+.languages {
+  display: flex;
+  background: #fff;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+}
+
+.languages button {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+}
+
+.languages button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+header h1 {
+  margin-right: auto;
+}
+
+/* The dog page's first row: the way back, and the switcher. */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: -12px 0 20px;
+}
+
+.top .back {
+  margin: 0;
+}
+
+/* On a phone, the title, switcher and button don't fit next to each other, so
+   the switcher goes above. */
+@media (max-width: 600px) {
+  section:has(header .languages) {
+    padding-top: 16px;
+  }
+
+  header:has(.languages) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 16px;
+  }
+
+  header .languages {
+    grid-area: 1 / 1 / 2 / 3;
+    justify-self: end;
+  }
+}
