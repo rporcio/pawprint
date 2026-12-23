@@ -1,6 +1,10 @@
 import { testDatabasePath, testSignIn } from "./test-database";
 import { createAuth } from "../../src/server/auth";
-import { openDatabase } from "../../src/server/db";
+import { addDog, openDatabase } from "../../src/server/db";
+import { findOrAddPerson } from "../../src/server/seed-dogs";
+
+// Two made-up people. Most tests are signed in as Sam.
+export const [sam, alex] = testSignIn.allowedEmails;
 
 // Fake dogs every UI test starts with.
 export const biscuit = {
@@ -16,16 +20,14 @@ export const pepper = {
   description: "Herds anything that moves.",
 };
 
-// Replaces every dog in the test database with the given ones. The app server
-// has the same file open; SQLite lets both use it safely.
+// Replaces every dog in the test database with the given ones, which belong to
+// Sam. The app server has the same file open; SQLite lets both use it safely.
 export function resetDogs(dogs = [biscuit, pepper]): void {
   const db = openDatabase(testDatabasePath);
   try {
     db.exec("DELETE FROM dogs");
-    const insert = db.prepare(
-      "INSERT INTO dogs (name, breed, birth_date, description) VALUES (?, ?, ?, ?)",
-    );
-    for (const dog of dogs) insert.run(dog.name, dog.breed, dog.birth_date, dog.description);
+    const samId = findOrAddPerson(db, sam);
+    for (const dog of dogs) addDog(db, samId, dog);
   } finally {
     db.close();
   }
@@ -43,15 +45,15 @@ export function countDogs(): number {
 
 // Makes a sign-in link like the one in the email. The app only prints its emails
 // in the terminal, so this makes one directly in the test database instead.
-export async function makeSignInLink(): Promise<string> {
+export async function makeSignInLink(email = sam): Promise<string> {
   const db = openDatabase(testDatabasePath);
   try {
     let link = "";
-    const auth = createAuth(db, testSignIn, async (email) => {
-      link = email.text.match(/http\S+/)?.[0] ?? "";
+    const auth = createAuth(db, testSignIn, async (message) => {
+      link = message.text.match(/http\S+/)?.[0] ?? "";
     });
     await auth.api.signInMagicLink({
-      body: { email: testSignIn.allowedEmails[0] },
+      body: { email },
       headers: new Headers(),
     });
     return link;

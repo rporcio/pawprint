@@ -32,7 +32,9 @@ Needs Node.js 22.13 or newer.
 
 1. `npm install`
 2. Copy `.env.example` to `.env` and put your own email in `ALLOWED_EMAILS`
-3. `npm run seed` adds made-up dogs (it replaces all dogs in the database)
+3. `npm run seed -- you@example.com`, with your own email, gives you made-up dogs
+   (it replaces all dogs in the database, whoever they belong to). Without an
+   email they go to a made-up person, sam@example.com
 4. `npm run dev`, then open http://localhost:3000
 
 To sign in, ask for a link on the page. On your own computer no email is sent:
@@ -44,6 +46,9 @@ People sign in with a link sent by email, and stay signed in for 7 days. There
 are no passwords. Only the emails in `ALLOWED_EMAILS` can get in. To add or
 remove someone, change it and restart Pawprint; removing someone also ends their
 access if they are signed in.
+
+Everyone sees only their own dogs. Dogs saved before dogs had owners go to the
+first person who opens Pawprint signed in.
 
 Online, Pawprint needs all the settings in `.env.example` and refuses to start
 without them. Emails are sent through Amazon SES. If a web server such as Caddy

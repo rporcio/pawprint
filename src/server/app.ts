@@ -3,8 +3,8 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { isAPIError } from "better-auth/api";
 import { toNodeHandler } from "better-auth/node";
-import { createAuth, isSignedIn } from "./auth";
-import { addDog, deleteDog, getDog, listDogs, updateDog } from "./db";
+import { createAuth, signedInUserId } from "./auth";
+import { addDog, claimDogsWithoutOwner, deleteDog, getDog, listDogs, updateDog } from "./db";
 import type { SendEmail } from "./email";
 import { createLimiter } from "./limiter";
 import { cleanEmail, type Settings } from "./settings";
@@ -73,7 +73,12 @@ export function createApp(db: DatabaseSync, settings: Settings, sendEmail: SendE
   app.use(async (req, res, next) => {
     // Don't let the browser keep copies that could be opened after signing out.
     res.set("Cache-Control", "no-store");
-    if (await isSignedIn(auth, settings, req.headers)) {
+    const userId = await signedInUserId(auth, settings, req.headers);
+    if (userId !== undefined) {
+      claimDogsWithoutOwner(db, userId);
+      // Whose dogs the rest of this file may use. It comes from the sign-in only,
+      // never from anything else in the request.
+      res.locals.userId = userId;
       next();
     } else if (req.path.toLowerCase().startsWith("/api/")) {
       res.status(401).json(errorReply("sign_in_required"));
@@ -83,11 +88,11 @@ export function createApp(db: DatabaseSync, settings: Settings, sendEmail: SendE
   });
 
   app.get("/api/dogs", (_req, res) => {
-    res.json(listDogs(db));
+    res.json(listDogs(db, res.locals.userId));
   });
 
   app.get("/api/dogs/:id", (req, res) => {
-    const dog = getDog(db, parseId(req.params.id));
+    const dog = getDog(db, res.locals.userId, parseId(req.params.id));
     if (!dog) {
       res.status(404).json(errorReply("dog_not_found"));
       return;
@@ -96,9 +101,10 @@ export function createApp(db: DatabaseSync, settings: Settings, sendEmail: SendE
   });
 
   // The dog's own page. The same page is served for every id; it loads the dog
-  // from the API. Unknown ids get the page with a 404 status so it can say "Dog not found".
+  // from the API. Unknown ids and other people's dogs get the page with a 404
+  // status, so it can say "Dog not found".
   app.get("/dogs/:id", (req, res) => {
-    if (!getDog(db, parseId(req.params.id))) res.status(404);
+    if (!getDog(db, res.locals.userId, parseId(req.params.id))) res.status(404);
     res.sendFile(path.join(webDir, "dog.html"));
   });
 
@@ -108,13 +114,13 @@ export function createApp(db: DatabaseSync, settings: Settings, sendEmail: SendE
       res.status(400).json(result);
       return;
     }
-    res.status(201).json(addDog(db, result.dog));
+    res.status(201).json(addDog(db, res.locals.userId, result.dog));
   });
 
   // Replaces a dog's details, using the same rules as adding one.
   app.put("/api/dogs/:id", express.json(), (req, res) => {
     const id = parseId(req.params.id);
-    if (!getDog(db, id)) {
+    if (!getDog(db, res.locals.userId, id)) {
       res.status(404).json(errorReply("dog_not_found"));
       return;
     }
@@ -123,11 +129,11 @@ export function createApp(db: DatabaseSync, settings: Settings, sendEmail: SendE
       res.status(400).json(result);
       return;
     }
-    res.json(updateDog(db, id, result.dog));
+    res.json(updateDog(db, res.locals.userId, id, result.dog));
   });
 
   app.delete("/api/dogs/:id", (req, res) => {
-    if (!deleteDog(db, parseId(req.params.id))) {
+    if (!deleteDog(db, res.locals.userId, parseId(req.params.id))) {
       res.status(404).json(errorReply("dog_not_found"));
       return;
     }
