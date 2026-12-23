@@ -10,36 +10,54 @@
     <main>
       <header>
         <h1>Pawprint</h1>
-        <button type="button" id="add-button" class="main">Add a dog</button>
+        <div class="languages" role="group"></div>
+        <button type="button" id="add-button" class="main" data-text="add_dog">Add a dog</button>
       </header>
 
       <form id="add-form" class="panel" hidden>
-        <h2>Add a dog</h2>
+        <h2 data-text="add_dog">Add a dog</h2>
         <div class="fields">
-          <label>Name <input name="name" required /></label>
-          <label>Breed <input name="breed" required /></label>
-          <label>Birth date <input name="birth_date" type="date" required /></label>
+          <label><span data-text="name">Name</span> <input name="name" required /></label>
+          <label><span data-text="breed">Breed</span> <input name="breed" required /></label>
+          <label
+            ><span data-text="birth_date">Birth date</span>
+            <input name="birth_date" type="date" required
+          /></label>
         </div>
-        <label>Description <textarea name="description" rows="3"></textarea></label>
+        <label
+          ><span data-text="description">Description</span>
+          <textarea name="description" rows="3"></textarea>
+        </label>
         <p id="form-error" class="error" role="alert"></p>
-        <button type="submit" class="main">Save</button>
-        <button type="button" id="cancel-button" class="second">Cancel</button>
+        <button type="submit" class="main" data-text="save">Save</button>
+        <button type="button" id="cancel-button" class="second" data-text="cancel">Cancel</button>
       </form>
 
       <ul id="dogs" class="dogs">
-        <li class="panel message">Loading…</li>
+        <li class="panel message" data-text="loading">Loading…</li>
       </ul>
     </main>
 
     <script type="module">
       import { birthDateWithAge } from "/age.js";
       import { instantPhoto } from "/instant-photo.js";
+      import {
+        clearText,
+        currentLanguage,
+        keepTranslated,
+        setServerError,
+        setText,
+        startLanguage,
+        text,
+      } from "/language.js";
+
+      startLanguage();
 
       const form = document.getElementById("add-form");
       const formError = document.getElementById("form-error");
 
       function openForm() {
-        formError.textContent = "";
+        clearText(formError);
         form.hidden = false;
         form.elements.name.focus();
       }
@@ -51,7 +69,7 @@
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        formError.textContent = "";
+        clearText(formError);
         const data = Object.fromEntries(new FormData(form));
         try {
           const response = await fetch("/api/dogs", {
@@ -61,35 +79,35 @@
           });
           if (!response.ok) {
             const body = await response.json().catch(() => ({}));
-            formError.textContent = body.error ?? "Could not save the dog.";
+            setServerError(formError, body, "could_not_save");
             return;
           }
           form.reset();
           form.hidden = true;
           await showDogs();
         } catch (error) {
-          formError.textContent = "Could not save the dog.";
+          setText(formError, "could_not_save");
           console.error(error);
         }
       });
 
       async function deleteDog(dog, item) {
-        if (!confirm("Delete " + dog.name + "?")) return;
+        if (!confirm(text("confirm_delete", { name: dog.name }))) return;
         const error = item.querySelector(".error");
-        error.textContent = "";
+        clearText(error);
         try {
           const response = await fetch("/api/dogs/" + dog.id, { method: "DELETE" });
           if (response.status === 404) {
-            error.textContent = "This dog no longer exists (maybe deleted in another tab).";
+            setText(error, "already_deleted");
             return;
           }
           if (!response.ok) {
-            error.textContent = "Could not delete the dog.";
+            setText(error, "could_not_delete");
             return;
           }
           await showDogs();
         } catch (err) {
-          error.textContent = "Could not delete the dog.";
+          setText(error, "could_not_delete");
           console.error(err);
         }
       }
@@ -104,15 +122,19 @@
 
           list.innerHTML = "";
           if (dogs.length === 0) {
-            list.innerHTML = '<li class="panel message">No dogs yet. </li>';
+            const message = document.createElement("li");
+            message.className = "panel message";
+            const sentence = document.createElement("span");
+            setText(sentence, "no_dogs");
             const link = document.createElement("a");
             link.href = "#";
-            link.textContent = "Add a dog";
+            setText(link, "add_dog");
             link.addEventListener("click", (event) => {
               event.preventDefault();
               openForm();
             });
-            list.firstChild.append(link);
+            message.append(sentence, " ", link);
+            list.append(message);
             return;
           }
           for (const dog of dogs) {
@@ -124,14 +146,18 @@
             nameLink.textContent = dog.name;
             name.append(nameLink);
             const details = document.createElement("div");
-            details.textContent =
-              dog.breed + " · born " + birthDateWithAge(dog.birth_date, new Date());
+            keepTranslated(details, () => {
+              details.textContent = text("dog_summary", {
+                breed: dog.breed,
+                birth_date: birthDateWithAge(dog.birth_date, new Date(), currentLanguage()),
+              });
+            });
             const description = document.createElement("div");
             description.textContent = dog.description ?? "";
             const deleteButton = document.createElement("button");
             deleteButton.type = "button";
             deleteButton.className = "delete";
-            deleteButton.textContent = "Delete";
+            setText(deleteButton, "delete");
             deleteButton.addEventListener("click", () => deleteDog(dog, item));
             const itemError = document.createElement("div");
             itemError.className = "error";
@@ -147,7 +173,10 @@
             list.append(item);
           }
         } catch (error) {
-          list.innerHTML = '<li class="error message">Could not load dogs.</li>';
+          const message = document.createElement("li");
+          message.className = "error message";
+          setText(message, "could_not_load_dogs");
+          list.replaceChildren(message);
           console.error(error);
         }
       }

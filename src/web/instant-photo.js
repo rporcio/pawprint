@@ -4,8 +4,10 @@
 
 /* global document -- this file runs in the browser, not in Node.js */
 
+import { keepTranslated, text } from "./language.js";
+
 const pawPrint = `
-  <svg viewBox="0 0 100 100" role="img" aria-label="No photo yet">
+  <svg viewBox="0 0 100 100" role="img">
     <rect class="paw-background" width="100" height="100" />
     <g class="paw">
       <ellipse cx="27" cy="47" rx="8" ry="11" transform="rotate(-24 27 47)" />
@@ -26,6 +28,8 @@ export function instantPhoto(name) {
   const frame = document.createElement("div");
   frame.className = "frame";
   frame.innerHTML = pawPrint;
+  const drawing = frame.children[0];
+  keepTranslated(drawing, () => drawing.setAttribute("aria-label", text("no_photo")));
   const caption = document.createElement("div");
   caption.className = "caption";
   caption.textContent = name;
