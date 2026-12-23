@@ -1,0 +1,19 @@
+# The web server in front of Pawprint. Visitors come through Amazon's
+# distribution, which adds https. update.sh fills in Amazon's addresses.
+{
+	servers {
+		trusted_proxies static AMAZON_ADDRESSES
+		trusted_proxies_strict
+	}
+}
+
+:80 {
+	# Going around the distribution would mean no https, so don't answer.
+	@elsewhere not remote_ip AMAZON_ADDRESSES
+	respond @elsewhere 403
+
+	# Tell Pawprint who the visitor is, for the limit on asking for links.
+	reverse_proxy 127.0.0.1:3000 {
+		header_up X-Forwarded-For {client_ip}
+	}
+}

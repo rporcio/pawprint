@@ -55,6 +55,9 @@ without them. Emails are sent through Amazon SES. If a web server such as Caddy
 or nginx passes requests on to Pawprint, run it on the same machine and let it set
 `X-Forwarded-For`, or all visitors share one limit for asking for links.
 
+How to put it online, update it and restore a backup is in
+[docs/deployment.md](docs/deployment.md).
+
 ## Learning notes
 
 I'll keep notes on what worked and what didn't in `docs/learnings.md`.

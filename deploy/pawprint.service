@@ -1,0 +1,26 @@
+# Keeps Pawprint running: starts it with the server and again after a crash.
+[Unit]
+Description=Pawprint
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=pawprint
+WorkingDirectory=/opt/pawprint
+EnvironmentFile=/etc/pawprint.env
+Environment=NODE_ENV=production PORT=3000 DATABASE_PATH=/var/lib/pawprint/pawprint.db
+ExecStart=/usr/bin/node --import tsx src/server/index.ts
+Restart=always
+RestartSec=5
+
+# Pawprint may only write in /var/lib/pawprint, and nobody else can read it.
+StateDirectory=pawprint
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -30,6 +30,23 @@ export function createApp(db: DatabaseSync, settings: Settings, sendEmail: SendE
   // says who the visitor is. Believe that only from this machine itself.
   app.set("trust proxy", "loopback");
 
+  // Tells browsers to be strict with every page: load things only from Pawprint
+  // itself, don't let other websites show it inside theirs, and don't tell them
+  // which page a visitor came from. The pages have their scripts inside the
+  // HTML, which 'unsafe-inline' allows.
+  app.disable("x-powered-by");
+  app.use((_req, res, next) => {
+    res.set({
+      "Content-Security-Policy":
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+    });
+    // Online, never open Pawprint without https again, for a year.
+    if (settings.online) res.set("Strict-Transport-Security", "max-age=31536000");
+    next();
+  });
+
   app.use("/fonts", express.static(path.join(webDir, "fonts")));
   app.get(publicFiles, (req, res) => {
     res.sendFile(path.join(webDir, req.path));
