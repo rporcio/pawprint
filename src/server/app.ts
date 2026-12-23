@@ -1,14 +1,86 @@
 import express from "express";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
+import { isAPIError } from "better-auth/api";
+import { toNodeHandler } from "better-auth/node";
+import { createAuth, isSignedIn } from "./auth";
 import { addDog, deleteDog, getDog, listDogs, updateDog } from "./db";
+import type { SendEmail } from "./email";
+import { createLimiter } from "./limiter";
+import { cleanEmail, type Settings } from "./settings";
 import { errorReply, parseId, validateNewDog } from "./validation";
 
 const webDir = path.join(import.meta.dirname, "..", "web");
 
-// Builds the web app. The database is passed in so tests can use their own.
-export function createApp(db: DatabaseSync) {
+// The only files anyone can open without signing in: what the sign-in page
+// needs, together with the fonts.
+const publicFiles = ["/styles.css", "/language.js", "/texts.js"];
+
+const limitPeriodMs = 15 * 60 * 1000;
+
+// Builds the web app. The database, settings and way of sending emails are
+// passed in so tests can use their own.
+export function createApp(db: DatabaseSync, settings: Settings, sendEmail: SendEmail) {
   const app = express();
+  const auth = createAuth(db, settings, sendEmail);
+  const visitorMayAsk = createLimiter(10, limitPeriodMs);
+  const emailMayAsk = createLimiter(3, limitPeriodMs);
+
+  // Online, a web server on the same machine passes requests on to this app and
+  // says who the visitor is. Believe that only from this machine itself.
+  app.set("trust proxy", "loopback");
+
+  app.use("/fonts", express.static(path.join(webDir, "fonts")));
+  app.get(publicFiles, (req, res) => {
+    res.sendFile(path.join(webDir, req.path));
+  });
+  app.get("/sign-in", (_req, res) => {
+    res.sendFile(path.join(webDir, "sign-in.html"));
+  });
+
+  // Asks for a sign-in link. The answer is the same whether or not the email is
+  // on the allowed list.
+  app.post("/api/sign-in", express.json(), async (req, res) => {
+    const { email, language } = req.body ?? {};
+    if (typeof email !== "string" || !email.includes("@")) {
+      res.status(400).json(errorReply("email_invalid"));
+      return;
+    }
+    if (!visitorMayAsk(req.ip ?? "") || !emailMayAsk(cleanEmail(email))) {
+      res.status(429).json(errorReply("too_many_requests"));
+      return;
+    }
+    try {
+      await auth.api.signInMagicLink({
+        body: { email: cleanEmail(email), metadata: { language } },
+        headers: new Headers(),
+      });
+    } catch (error) {
+      if (!isAPIError(error) || error.statusCode !== 400) throw error;
+      res.status(400).json(errorReply("email_invalid"));
+      return;
+    }
+    res.status(204).end();
+  });
+
+  // The two things Better Auth handles itself: using a link, and signing out.
+  // Its other addresses stay closed; asking it for a link directly would get
+  // around the limits above.
+  app.get("/api/auth/magic-link/verify", toNodeHandler(auth));
+  app.post("/api/auth/sign-out", toNodeHandler(auth));
+
+  // Everything below this point is only for people who are signed in.
+  app.use(async (req, res, next) => {
+    // Don't let the browser keep copies that could be opened after signing out.
+    res.set("Cache-Control", "no-store");
+    if (await isSignedIn(auth, settings, req.headers)) {
+      next();
+    } else if (req.path.toLowerCase().startsWith("/api/")) {
+      res.status(401).json(errorReply("sign_in_required"));
+    } else {
+      res.redirect("/sign-in");
+    }
+  });
 
   app.get("/api/dogs", (_req, res) => {
     res.json(listDogs(db));

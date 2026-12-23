@@ -11,6 +11,9 @@ export const errors = {
   birth_date_format: "Birth date must look like 2020-05-17",
   birth_date_not_real: "Birth date must be a real date",
   birth_date_in_future: "Birth date can't be in the future",
+  sign_in_required: "Sign in first",
+  email_invalid: "Enter a valid email address",
+  too_many_requests: "Too many links requested. Try again in 15 minutes.",
 };
 
 export type ErrorReply = { error: string; code: string };

@@ -1,4 +1,4 @@
-// Every text the app shows, in each language. To add a text, add it to all
+// Every text the app shows or emails, in each language. To add a text, add it to all
 // languages here (a test checks that none is missing). To add a language, add
 // another block like "hu". Parts in {braces} are filled in by fillText below.
 // The texts at the end belong to the server's error codes (src/server/validation.ts).
@@ -33,6 +33,25 @@ export const texts = {
     could_not_save: "Could not save the dog.",
     could_not_delete: "Could not delete the dog.",
     already_deleted: "This dog no longer exists (maybe deleted in another tab).",
+    sign_in: "Sign in",
+    sign_out: "Sign out",
+    sign_in_explanation: "We'll email you a link. No password needed.",
+    email: "Email",
+    send_link: "Send link",
+    send_new_link: "Send a new link",
+    check_email: "Check your email",
+    link_sent: "If {email} can use Pawprint, a sign-in link is on its way. It works for 5 minutes.",
+    other_email: "Use another email",
+    almost_there: "Almost there",
+    press_to_sign_in: "Press the button to sign in on this browser.",
+    link_expired: "This link has expired or was already used. Ask for a new one.",
+    could_not_send_link: "Could not send the link. Try again.",
+    could_not_sign_out: "Could not sign out. Try again.",
+
+    email_subject: "Sign in to Pawprint",
+    email_explanation: "Press the button to sign in. The link works once, for 5 minutes.",
+    email_button: "Sign in to Pawprint",
+    email_ignore: "If you didn't ask for this, you can ignore this email.",
 
     dog_not_found: "Dog not found",
     name_required: "Name is required",
@@ -42,6 +61,9 @@ export const texts = {
     birth_date_format: "Birth date must look like 2020-05-17",
     birth_date_not_real: "Birth date must be a real date",
     birth_date_in_future: "Birth date can't be in the future",
+    sign_in_required: "Sign in first",
+    email_invalid: "Enter a valid email address",
+    too_many_requests: "Too many links requested. Try again in 15 minutes.",
   },
   hu: {
     language: "Nyelv",
@@ -71,6 +93,26 @@ export const texts = {
     could_not_save: "Nem sikerült menteni a kutyát.",
     could_not_delete: "Nem sikerült törölni a kutyát.",
     already_deleted: "Ez a kutya már nem létezik (talán egy másik lapon törölték).",
+    sign_in: "Bejelentkezés",
+    sign_out: "Kijelentkezés",
+    sign_in_explanation: "Küldünk egy linket emailben. Jelszó nem kell.",
+    email: "Email",
+    send_link: "Link küldése",
+    send_new_link: "Új link küldése",
+    check_email: "Nézd meg az emailjeidet",
+    link_sent:
+      "Ha a(z) {email} cím használhatja a Pawprintet, már úton van a bejelentkező link. 5 percig működik.",
+    other_email: "Másik email megadása",
+    almost_there: "Már majdnem kész",
+    press_to_sign_in: "A gombbal bejelentkezel ebben a böngészőben.",
+    link_expired: "Ez a link lejárt, vagy már felhasználták. Kérj egy újat.",
+    could_not_send_link: "Nem sikerült elküldeni a linket. Próbáld újra.",
+    could_not_sign_out: "Nem sikerült kijelentkezni. Próbáld újra.",
+
+    email_subject: "Bejelentkezés a Pawprintbe",
+    email_explanation: "A gombbal tudsz bejelentkezni. A link egyszer használható, 5 percig.",
+    email_button: "Bejelentkezés",
+    email_ignore: "Ha nem te kérted, nyugodtan hagyd figyelmen kívül ezt az emailt.",
 
     dog_not_found: "A kutya nem található",
     name_required: "A név megadása kötelező",
@@ -80,6 +122,9 @@ export const texts = {
     birth_date_format: "A születési dátum formátuma: 2020-05-17",
     birth_date_not_real: "A születési dátum nem létező nap",
     birth_date_in_future: "A születési dátum nem lehet jövőbeli",
+    sign_in_required: "Előbb jelentkezz be",
+    email_invalid: "Érvényes email címet adj meg",
+    too_many_requests: "Túl sok linket kértél. Próbáld újra 15 perc múlva.",
   },
 };
 

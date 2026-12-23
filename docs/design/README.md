@@ -44,6 +44,11 @@ own copies, so it loads nothing from other websites.
 - **Language switcher**: a white pill with EN and HU, the current one filled. Every
   page has it at the top right; on a phone, the home page puts it above the title.
 
+- **Taped card**: white with square corners and a strip of tape, with the paw print
+  and "Pawprint" on yellow at the top. Only for the sign-in page.
+- **Sign out**: underlined text to the left of the language switcher, on every page
+  except the sign-in page. On a phone, the two get a row of their own at the top.
+
 ## Rules for every page
 
 - Works at 390px wide without scrolling sideways, and up to about 1120px wide
@@ -92,3 +97,32 @@ they don't show it.
 ![Dog page in Hungarian, with the switcher at the right of the first row](scrapbook/dog-hungarian-desktop.png)
 
 ![Dog page in Hungarian on a phone](scrapbook/dog-hungarian-phone.png)
+
+### Sign-in page
+
+![Sign-in page: a taped card asking for an email address](scrapbook/sign-in-desktop.png)
+
+![Sign-in page on a phone](scrapbook/sign-in-phone.png)
+
+The card after asking for a link, after opening the link, and when the link is no
+good. The page shows only one at a time.
+
+![The three other states of the sign-in card](scrapbook/sign-in-states-desktop.png)
+
+### Sign out button
+
+The images further up were made before it was added, so they don't show it.
+
+![Home page in Hungarian, with Sign out left of the switcher](scrapbook/home-sign-out-desktop.png)
+
+![Home page on a phone, with Sign out and the switcher above the title](scrapbook/home-sign-out-phone.png)
+
+![Dog page in Hungarian, with Sign out left of the switcher](scrapbook/dog-sign-out-desktop.png)
+
+![Dog page on a phone, with the way back on its own row](scrapbook/dog-sign-out-phone.png)
+
+### Sign-in email
+
+Many email apps show a standard font instead of ours.
+
+![Email with a button to sign in, in a white panel on pink](scrapbook/sign-in-email-desktop.png)

@@ -1,4 +1,5 @@
-import { testDatabasePath } from "./test-database";
+import { testDatabasePath, testSignIn } from "./test-database";
+import { createAuth } from "../../src/server/auth";
 import { openDatabase } from "../../src/server/db";
 
 // Fake dogs every UI test starts with.
@@ -35,6 +36,35 @@ export function countDogs(): number {
   const db = openDatabase(testDatabasePath);
   try {
     return Number(db.prepare("SELECT count(*) AS n FROM dogs").get()?.n);
+  } finally {
+    db.close();
+  }
+}
+
+// Makes a sign-in link like the one in the email. The app only prints its emails
+// in the terminal, so this makes one directly in the test database instead.
+export async function makeSignInLink(): Promise<string> {
+  const db = openDatabase(testDatabasePath);
+  try {
+    let link = "";
+    const auth = createAuth(db, testSignIn, async (email) => {
+      link = email.text.match(/http\S+/)?.[0] ?? "";
+    });
+    await auth.api.signInMagicLink({
+      body: { email: testSignIn.allowedEmails[0] },
+      headers: new Headers(),
+    });
+    return link;
+  } finally {
+    db.close();
+  }
+}
+
+// Makes every link that hasn't been used yet too old.
+export function expireSignInLinks(): void {
+  const db = openDatabase(testDatabasePath);
+  try {
+    db.exec("UPDATE verification SET expiresAt = '2020-01-01T00:00:00.000Z'");
   } finally {
     db.close();
   }
