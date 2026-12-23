@@ -10,7 +10,10 @@
     <main>
       <div class="top">
         <p class="back"><a href="/" data-text="back">&larr; Back to all dogs</a></p>
-        <div class="languages" role="group"></div>
+        <div class="tools">
+          <button type="button" id="sign-out" class="link" data-text="sign_out">Sign out</button>
+          <div class="languages" role="group"></div>
+        </div>
       </div>
       <div id="dog" class="panel message" data-text="loading">Loading…</div>
 
@@ -46,8 +49,10 @@
         startLanguage,
         text,
       } from "/language.js";
+      import { fetchDogs, startSignOut } from "/session.js";
 
       startLanguage();
+      startSignOut();
 
       const box = document.getElementById("dog");
       const form = document.getElementById("edit-form");
@@ -112,7 +117,7 @@
         event.preventDefault();
         clearText(formError);
         try {
-          const response = await fetch(dogUrl, {
+          const response = await fetchDogs(dogUrl, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(Object.fromEntries(new FormData(form))),
@@ -132,7 +137,7 @@
 
       async function loadDog() {
         try {
-          const response = await fetch(dogUrl);
+          const response = await fetchDogs(dogUrl);
           if (response.status === 404) {
             setText(box, "dog_not_found");
             const title = document.querySelector("title");

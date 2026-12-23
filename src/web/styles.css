@@ -180,7 +180,8 @@ a {
   transform: rotate(2deg);
 }
 
-.photo::before {
+.photo::before,
+.card::before {
   content: "";
   position: absolute;
   z-index: 1;
@@ -238,7 +239,8 @@ button {
   margin-left: 8px;
 }
 
-.delete {
+.delete,
+.link {
   background: none;
   border: 0;
   color: var(--accent);
@@ -386,21 +388,94 @@ header h1 {
   margin: 0;
 }
 
-/* On a phone, the title, switcher and button don't fit next to each other, so
-   the switcher goes above. */
+.link {
+  padding: 0 4px;
+}
+
+/* "Sign out" and the language switcher, together at the top right. */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* The sign-in page: a white card held by a strip of tape. */
+.top.end {
+  justify-content: flex-end;
+}
+
+.card {
+  position: relative;
+  max-width: 440px;
+  margin: 24px auto 0;
+  padding: 14px 14px 24px;
+  box-sizing: border-box;
+  background: var(--panel);
+  box-shadow: 0 10px 24px var(--shadow);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px;
+  background: var(--yellow);
+}
+
+.card-title svg {
+  width: 96px;
+}
+
+.card-title h1 {
+  font-size: 44px;
+}
+
+.card-body {
+  padding: 24px 14px 0;
+}
+
+.card-body h2 {
+  margin-bottom: 10px;
+}
+
+.card-body p {
+  margin: 0 0 18px;
+  overflow-wrap: anywhere;
+}
+
+.card-body .second {
+  margin-left: 0;
+}
+
+/* On a phone, these don't all fit next to each other, so "Sign out" and the
+   switcher go above the rest. */
 @media (max-width: 600px) {
-  main:has(header .languages) {
+  main:has(header) {
     padding-top: 16px;
   }
 
-  header:has(.languages) {
+  header {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 8px 16px;
   }
 
-  header .languages {
+  header .tools {
     grid-area: 1 / 1 / 2 / 3;
     justify-self: end;
+  }
+
+  .top {
+    flex-wrap: wrap;
+  }
+
+  .top .tools {
+    margin-left: auto;
+  }
+
+  .top .back {
+    order: 1;
+    flex-basis: 100%;
   }
 }

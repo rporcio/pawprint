@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pawprint</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main>
+      <div class="top end">
+        <div class="languages" role="group"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g class="paw">
+              <ellipse cx="27" cy="47" rx="8" ry="11" transform="rotate(-24 27 47)" />
+              <ellipse cx="42" cy="32" rx="8.5" ry="12" transform="rotate(-7 42 32)" />
+              <ellipse cx="59" cy="32" rx="8.5" ry="12" transform="rotate(7 59 32)" />
+              <ellipse cx="74" cy="47" rx="8" ry="11" transform="rotate(24 74 47)" />
+              <path
+                d="M50.5 48C39 48 27 63 29 73C31 82 41 79 50.5 79C60 79 70 82 72 73C74 63 62 48 50.5 48Z"
+              />
+            </g>
+          </svg>
+          <h1>Pawprint</h1>
+        </div>
+
+        <!-- The page shows one of these three at a time. -->
+        <form id="ask" class="card-body" hidden>
+          <h2 data-text="sign_in">Sign in</h2>
+          <p id="explanation" data-text="sign_in_explanation">
+            We'll email you a link. No password needed.
+          </p>
+          <p id="error" class="error" role="alert"></p>
+          <label
+            ><span data-text="email">Email</span>
+            <input name="email" type="email" autocomplete="email" required
+          /></label>
+          <button type="submit" id="send" class="main" data-text="send_link">Send link</button>
+        </form>
+
+        <div id="sent" class="card-body" role="status" hidden>
+          <h2 data-text="check_email">Check your email</h2>
+          <p id="sent-text"></p>
+          <button type="button" id="other-email" class="second" data-text="other_email">
+            Use another email
+          </button>
+        </div>
+
+        <div id="confirm" class="card-body" hidden>
+          <h2 data-text="almost_there">Almost there</h2>
+          <p data-text="press_to_sign_in">Press the button to sign in on this browser.</p>
+          <button type="button" id="sign-in" class="main" data-text="sign_in">Sign in</button>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import {
+        clearText,
+        currentLanguage,
+        keepTranslated,
+        setServerError,
+        setText,
+        startLanguage,
+        text,
+      } from "/language.js";
+
+      startLanguage();
+
+      const form = document.getElementById("ask");
+      const explanation = document.getElementById("explanation");
+      const error = document.getElementById("error");
+      const sendButton = document.getElementById("send");
+
+      function show(id) {
+        for (const part of ["ask", "sent", "confirm"]) {
+          document.getElementById(part).hidden = part !== id;
+        }
+      }
+
+      // The secret part of the link in the email: /sign-in#token=...
+      const linkToken = () => new URLSearchParams(location.hash.slice(1)).get("token");
+
+      // Decides what to show when the page opens.
+      function start() {
+        if (linkToken()) {
+          show("confirm");
+          return;
+        }
+        // The server sends people back here with ?error=... when a link is no good.
+        if (new URLSearchParams(location.search).has("error")) {
+          explanation.hidden = true;
+          setText(error, "link_expired");
+          setText(sendButton, "send_new_link");
+        }
+        show("ask");
+      }
+      start();
+      // Opening a link in a tab that already shows this page only changes the #.
+      window.addEventListener("hashchange", start);
+
+      // Only this button uses the link up. Email scanners open links, but don't
+      // press buttons.
+      document.getElementById("sign-in").addEventListener("click", () => {
+        const query = new URLSearchParams({
+          token: linkToken(),
+          callbackURL: "/",
+          errorCallbackURL: "/sign-in",
+        });
+        location.replace("/api/auth/magic-link/verify?" + query);
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearText(error);
+        const email = form.elements.email.value.trim();
+        sendButton.disabled = true;
+        try {
+          const response = await fetch("/api/sign-in", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, language: currentLanguage() }),
+          });
+          if (!response.ok) {
+            const body = await response.json().catch(() => ({}));
+            setServerError(error, body, "could_not_send_link");
+            return;
+          }
+          const sentText = document.getElementById("sent-text");
+          keepTranslated(sentText, () => {
+            sentText.textContent = text("link_sent", { email });
+          });
+          show("sent");
+        } catch (err) {
+          setText(error, "could_not_send_link");
+          console.error(err);
+        } finally {
+          sendButton.disabled = false;
+        }
+      });
+
+      document.getElementById("other-email").addEventListener("click", () => {
+        form.reset();
+        show("ask");
+        form.elements.email.focus();
+      });
+    </script>
+  </body>
+</html>

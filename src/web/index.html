@@ -10,7 +10,10 @@
     <main>
       <header>
         <h1>Pawprint</h1>
-        <div class="languages" role="group"></div>
+        <div class="tools">
+          <button type="button" id="sign-out" class="link" data-text="sign_out">Sign out</button>
+          <div class="languages" role="group"></div>
+        </div>
         <button type="button" id="add-button" class="main" data-text="add_dog">Add a dog</button>
       </header>
 
@@ -50,8 +53,10 @@
         startLanguage,
         text,
       } from "/language.js";
+      import { fetchDogs, startSignOut } from "/session.js";
 
       startLanguage();
+      startSignOut();
 
       const form = document.getElementById("add-form");
       const formError = document.getElementById("form-error");
@@ -72,7 +77,7 @@
         clearText(formError);
         const data = Object.fromEntries(new FormData(form));
         try {
-          const response = await fetch("/api/dogs", {
+          const response = await fetchDogs("/api/dogs", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data),
@@ -96,7 +101,7 @@
         const error = item.querySelector(".error");
         clearText(error);
         try {
-          const response = await fetch("/api/dogs/" + dog.id, { method: "DELETE" });
+          const response = await fetchDogs("/api/dogs/" + dog.id, { method: "DELETE" });
           if (response.status === 404) {
             setText(error, "already_deleted");
             return;
@@ -116,7 +121,7 @@
       async function showDogs() {
         const list = document.getElementById("dogs");
         try {
-          const response = await fetch("/api/dogs");
+          const response = await fetchDogs("/api/dogs");
           if (!response.ok) throw new Error("Server said " + response.status);
           const dogs = await response.json();
 

@@ -279,3 +279,152 @@ header h1 {
     justify-self: end;
   }
 }
+
+/* "Sign out" and the language switcher, together at the top right. */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.link {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  padding: 0 4px;
+}
+
+/* The sign-in page: a white card held by a strip of tape. */
+.top.end {
+  justify-content: flex-end;
+}
+
+.card {
+  position: relative;
+  max-width: 440px;
+  margin: 24px auto 0;
+  padding: 14px 14px 24px;
+  box-sizing: border-box;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(90, 20, 40, 0.18);
+}
+
+.card:before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 110px;
+  height: 28px;
+  margin-left: -55px;
+  background: #ffeb9c;
+  box-shadow: 0 1px 3px rgba(90, 20, 40, 0.2);
+  transform: rotate(-3deg);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px;
+  background: var(--yellow);
+}
+
+.card-title svg {
+  width: 96px;
+}
+
+.card-title h1 {
+  font-size: 44px;
+}
+
+.card-body {
+  padding: 24px 14px 0;
+}
+
+.card-body h2 {
+  margin-bottom: 10px;
+}
+
+.card-body p {
+  margin: 0 0 18px;
+}
+
+.card-body .second {
+  margin-left: 0;
+}
+
+/* Only in the guide: the sign-in page's other states together. */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.cards .card {
+  flex: 1 1 300px;
+  margin: 24px 0 0;
+}
+
+/* The email, which has its own styles because email apps ignore stylesheets. */
+.email {
+  padding: 32px 16px;
+}
+
+.email > div {
+  max-width: 424px;
+  margin: 0 auto;
+  padding: 28px;
+  border-radius: 28px;
+  background: #fff;
+}
+
+.email h1 {
+  font-size: 32px;
+  margin-bottom: 18px;
+}
+
+.email p {
+  margin: 0 0 18px;
+}
+
+.email p:last-child {
+  margin: 0;
+}
+
+.email a {
+  display: inline-block;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  section:has(header .tools) {
+    padding-top: 16px;
+  }
+
+  header .tools {
+    grid-area: 1 / 1 / 2 / 3;
+    justify-self: end;
+  }
+
+  .top:has(.tools) {
+    flex-wrap: wrap;
+  }
+
+  .top .tools {
+    margin-left: auto;
+  }
+
+  .top:has(.tools) .back {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

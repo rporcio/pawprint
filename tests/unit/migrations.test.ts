@@ -82,6 +82,7 @@ describe("002: breed and birth date are required in the database", () => {
     expect(applied.map((row) => row.name)).toEqual([
       "001_create_dogs.sql",
       "002_require_breed_and_birth_date.sql",
+      "003_create_sign_in_tables.sql",
     ]);
   });
 

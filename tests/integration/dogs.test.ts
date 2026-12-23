@@ -1,24 +1,23 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { createApp } from "../../src/server/app";
 import { openDatabase } from "../../src/server/db";
+import { startSignedIn } from "./test-app";
+
+type Fetch = Awaited<ReturnType<typeof startSignedIn>>["fetch"];
 
 describe("GET /api/dogs", () => {
   let server: Server;
   let baseUrl: string;
+  let fetch: Fetch; // sends the sign-in cookie along
 
-  beforeAll(() => {
+  beforeAll(async () => {
     // A fresh in-memory database, so the test never touches the real data file.
     const db = openDatabase(":memory:");
     db.prepare(
       "INSERT INTO dogs (name, breed, birth_date, description, photo_path) VALUES (?, ?, ?, ?, ?)",
     ).run("Testy", "Poodle", "2020-01-01", "A test dog.", null);
 
-    // Port 0 means "pick any free port".
-    server = createApp(db).listen(0);
-    const { port } = server.address() as AddressInfo;
-    baseUrl = `http://127.0.0.1:${port}`;
+    ({ server, baseUrl, fetch } = await startSignedIn(db));
   });
 
   afterAll(() => {
@@ -46,10 +45,10 @@ describe("GET /api/dogs", () => {
 describe("POST /api/dogs", () => {
   let server: Server;
   let baseUrl: string;
+  let fetch: Fetch; // sends the sign-in cookie along
 
-  beforeAll(() => {
-    server = createApp(openDatabase(":memory:")).listen(0);
-    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  beforeAll(async () => {
+    ({ server, baseUrl, fetch } = await startSignedIn(openDatabase(":memory:")));
   });
 
   afterAll(() => {
@@ -147,6 +146,7 @@ describe("POST /api/dogs", () => {
 describe("PUT /api/dogs/:id", () => {
   let server: Server;
   let baseUrl: string;
+  let fetch: Fetch; // sends the sign-in cookie along
 
   const testy = {
     id: 1,
@@ -158,13 +158,12 @@ describe("PUT /api/dogs/:id", () => {
   };
 
   // A fresh database for each test, so one test's edits don't affect another.
-  beforeEach(() => {
+  beforeEach(async () => {
     const db = openDatabase(":memory:");
     db.prepare(
       "INSERT INTO dogs (name, breed, birth_date, description, photo_path) VALUES (?, ?, ?, ?, ?)",
     ).run(testy.name, testy.breed, testy.birth_date, testy.description, testy.photo_path);
-    server = createApp(db).listen(0);
-    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    ({ server, baseUrl, fetch } = await startSignedIn(db));
   });
 
   afterEach(() => {
@@ -234,14 +233,14 @@ describe("PUT /api/dogs/:id", () => {
 describe("DELETE /api/dogs/:id", () => {
   let server: Server;
   let baseUrl: string;
+  let fetch: Fetch; // sends the sign-in cookie along
 
-  beforeAll(() => {
+  beforeAll(async () => {
     const db = openDatabase(":memory:");
     const insert = db.prepare("INSERT INTO dogs (name, breed, birth_date) VALUES (?, ?, ?)");
     insert.run("Doomed", "Pug", "2020-01-01");
     insert.run("Keeper", "Beagle", "2021-01-01");
-    server = createApp(db).listen(0);
-    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    ({ server, baseUrl, fetch } = await startSignedIn(db));
   });
 
   afterAll(() => {
@@ -271,8 +270,9 @@ describe("DELETE /api/dogs/:id", () => {
 describe("dog page", () => {
   let server: Server;
   let baseUrl: string;
+  let fetch: Fetch; // sends the sign-in cookie along
 
-  beforeAll(() => {
+  beforeAll(async () => {
     const db = openDatabase(":memory:");
     db.prepare("INSERT INTO dogs (name, breed, birth_date, description) VALUES (?, ?, ?, ?)").run(
       "Testy",
@@ -280,8 +280,7 @@ describe("dog page", () => {
       "2020-01-01",
       "A test dog.",
     );
-    server = createApp(db).listen(0);
-    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    ({ server, baseUrl, fetch } = await startSignedIn(db));
   });
 
   afterAll(() => {
@@ -318,10 +317,10 @@ describe("dog page", () => {
 describe("add-dog form", () => {
   let server: Server;
   let baseUrl: string;
+  let fetch: Fetch; // sends the sign-in cookie along
 
-  beforeAll(() => {
-    server = createApp(openDatabase(":memory:")).listen(0);
-    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  beforeAll(async () => {
+    ({ server, baseUrl, fetch } = await startSignedIn(openDatabase(":memory:")));
   });
 
   afterAll(() => {

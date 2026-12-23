@@ -28,7 +28,27 @@ TypeScript, Node.js, SQLite (subject to change)
 
 ## Running locally
 
-Coming soon.
+Needs Node.js 22.13 or newer.
+
+1. `npm install`
+2. Copy `.env.example` to `.env` and put your own email in `ALLOWED_EMAILS`
+3. `npm run seed` adds made-up dogs (it replaces all dogs in the database)
+4. `npm run dev`, then open http://localhost:3000
+
+To sign in, ask for a link on the page. On your own computer no email is sent:
+the link is printed in the terminal.
+
+## Signing in
+
+People sign in with a link sent by email, and stay signed in for 7 days. There
+are no passwords. Only the emails in `ALLOWED_EMAILS` can get in. To add or
+remove someone, change it and restart Pawprint; removing someone also ends their
+access if they are signed in.
+
+Online, Pawprint needs all the settings in `.env.example` and refuses to start
+without them. Emails are sent through Amazon SES. If a web server such as Caddy
+or nginx passes requests on to Pawprint, run it on the same machine and let it set
+`X-Forwarded-For`, or all visitors share one limit for asking for links.
 
 ## Learning notes
 
